@@ -1,0 +1,30 @@
+#partie dependencies
+node_modules/
+
+# partie angular
+frontend/.angular/
+frontend/dist/
+
+# partie environment variables
+.env
+.env.*
+!.env.example
+
+# partie logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# partie build
+dist/
+coverage/
+
+# partie docker
+*.pid
