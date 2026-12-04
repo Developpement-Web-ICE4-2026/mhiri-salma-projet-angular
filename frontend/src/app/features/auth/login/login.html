@@ -1,0 +1,60 @@
+<div class="auth-page">
+
+  <div class="auth-decoration decoration-one"></div>
+  <div class="auth-decoration decoration-two"></div>
+
+  <div class="auth-card">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <i class="bi bi-check2-circle"></i>
+      </div>
+      <h2>TaskFlow</h2>
+    </div>
+
+    <div class="auth-heading">
+      <h1>Welcome back!</h1>
+      <p>Let's make today productive together.</p>
+    </div>
+
+    <form (ngSubmit)="login()">
+
+      <div class="mb-3">
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          type="email"
+          class="form-control"
+          placeholder="you@example.com"
+          name="email"
+          [(ngModel)]="email"
+          required
+        >
+      </div>
+
+      <div class="mb-3">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          class="form-control"
+          placeholder="Enter your password"
+          name="password"
+          [(ngModel)]="password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn-primary-custom w-100">
+        Sign in <i class="bi bi-arrow-right"></i>
+      </button>
+
+    </form>
+
+    <p class="auth-footer">
+      Don't have an account?
+      <a routerLink="/register">Create an account</a>
+    </p>
+
+  </div>
+</div>

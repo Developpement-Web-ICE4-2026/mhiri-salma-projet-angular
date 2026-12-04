@@ -1,0 +1,61 @@
+<div class="page-container">
+
+  <a routerLink="/projects" class="back-link">
+    <i class="bi bi-arrow-left"></i> Back to projects
+  </a>
+
+  <div class="custom-card details-card">
+
+    <div class="details-header">
+
+      <div class="project-icon" [class]="project.color">
+        <i class="bi bi-folder-fill"></i>
+      </div>
+
+      <span class="status-badge">{{ project.status }}</span>
+
+    </div>
+
+    <h1 class="page-title">{{ project.name }}</h1>
+
+    <p class="page-subtitle">{{ project.description }}</p>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <span>Project ID</span>
+        <strong>#{{ project.id }}</strong>
+      </div>
+
+      <div class="detail-item">
+        <span>Deadline</span>
+        <strong>{{ project.deadline }}</strong>
+      </div>
+
+      <div class="detail-item">
+        <span>Progress</span>
+        <strong>{{ project.progress }}%</strong>
+      </div>
+
+    </div>
+
+    <h3>Project progress</h3>
+
+    <div class="progress">
+      <div
+        class="progress-bar"
+        [style.width.%]="project.progress">
+      </div>
+    </div>
+
+    <p class="progress-description">
+      {{ project.progress }}% of this project has been completed.
+    </p>
+
+    <a routerLink="/tasks" class="btn-primary-custom">
+      <i class="bi bi-list-check"></i> View tasks
+    </a>
+
+  </div>
+
+</div>

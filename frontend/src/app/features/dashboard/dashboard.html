@@ -1,0 +1,121 @@
+<div class="page-container">
+
+  <div class="welcome-section">
+    <div>
+      <h1 class="page-title">Good day! <span>✨</span></h1>
+      <p class="page-subtitle">
+        Here's what's happening with your projects today.
+      </p>
+    </div>
+
+    <a routerLink="/projects" class="btn-primary-custom">
+      <i class="bi bi-plus-lg"></i> View projects
+    </a>
+  </div>
+
+  <!-- Statistics -->
+
+  <div class="stats-grid">
+
+    @for (stat of stats; track stat.title) {
+      <div class="stat-card">
+
+        <div class="stat-icon" [class]="stat.color">
+          <i class="bi" [class]="stat.icon"></i>
+        </div>
+
+        <div>
+          <p>{{ stat.title }}</p>
+          <h2>{{ stat.value }}</h2>
+        </div>
+
+      </div>
+    }
+
+  </div>
+
+  <!-- Projects -->
+
+  <section class="dashboard-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>Recent projects</h2>
+        <p>Your latest workspaces</p>
+      </div>
+
+      <a routerLink="/projects">View all projects <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="projects-grid">
+
+      @for (project of recentProjects; track project.id) {
+        <div class="project-card">
+
+          <div class="project-top">
+            <div class="project-icon" [class]="project.color">
+              <i class="bi bi-folder"></i>
+            </div>
+
+            <span class="project-percentage">{{ project.progress }}%</span>
+          </div>
+
+          <h3>{{ project.name }}</h3>
+          <p>{{ project.description }}</p>
+
+          <div class="progress">
+            <div
+              class="progress-bar"
+              [style.width.%]="project.progress">
+            </div>
+          </div>
+
+          <a [routerLink]="['/projects', project.id]" class="project-link">
+            Open project <i class="bi bi-arrow-up-right"></i>
+          </a>
+
+        </div>
+      }
+
+    </div>
+  </section>
+
+  <!-- Tasks -->
+
+  <section class="dashboard-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>Recent tasks</h2>
+        <p>Keep track of your latest activities</p>
+      </div>
+
+      <a routerLink="/tasks">View all tasks <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="custom-card">
+
+      @for (task of recentTasks; track task.title) {
+        <div class="task-row">
+
+          <div class="task-check">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+
+          <div class="task-info">
+            <h4>{{ task.title }}</h4>
+            <p>{{ task.project }}</p>
+          </div>
+
+          <span class="status-badge" [class]="task.color">
+            {{ task.status }}
+          </span>
+
+        </div>
+      }
+
+    </div>
+
+  </section>
+
+</div>

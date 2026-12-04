@@ -1,0 +1,83 @@
+<div class="auth-page">
+
+  <div class="auth-card">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <i class="bi bi-check2-circle"></i>
+      </div>
+      <h2>TaskFlow</h2>
+    </div>
+
+    <div class="auth-heading">
+      <h1>Create your account</h1>
+      <p>Start organizing your work today.</p>
+    </div>
+
+    <form (ngSubmit)="register()">
+
+      <div class="mb-3">
+        <label for="name">Full name</label>
+        <input
+          id="name"
+          class="form-control"
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          placeholder="Your name"
+          required
+        >
+      </div>
+
+      <div class="mb-3">
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          class="form-control"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="you@example.com"
+          required
+        >
+      </div>
+
+      <div class="mb-3">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          class="form-control"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Create a password"
+          required
+        >
+      </div>
+
+      <div class="mb-3">
+        <label for="confirmPassword">Confirm password</label>
+        <input
+          id="confirmPassword"
+          class="form-control"
+          type="password"
+          name="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          placeholder="Repeat your password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn-primary-custom w-100">
+        Create account <i class="bi bi-arrow-right"></i>
+      </button>
+
+    </form>
+
+    <p class="auth-footer">
+      Already have an account?
+      <a routerLink="/login">Sign in</a>
+    </p>
+
+  </div>
+</div>

@@ -1,0 +1,57 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">My Projects <span>📁</span></h1>
+      <p class="page-subtitle">Organize your ideas and keep your work moving.</p>
+    </div>
+
+    <button class="btn-primary-custom" type="button" disabled
+      title="Project creation will be implemented next">
+      <i class="bi bi-plus-lg"></i> New project
+    </button>
+  </div>
+
+  <div class="project-count">
+    <i class="bi bi-folder2-open"></i>
+    {{ projects.length }} projects
+  </div>
+
+  <div class="project-grid">
+
+    @for (project of projects; track project.id) {
+      <article class="custom-card project-card">
+
+        <div class="project-header">
+          <div class="project-icon" [class]="project.color">
+            <i class="bi bi-folder-fill"></i>
+          </div>
+
+          <span class="progress-label">{{ project.progress }}%</span>
+        </div>
+
+        <h2>{{ project.name }}</h2>
+        <p class="description">{{ project.description }}</p>
+
+        <div class="progress">
+          <div
+            class="progress-bar"
+            [style.width.%]="project.progress">
+          </div>
+        </div>
+
+        <div class="project-meta">
+          <span><i class="bi bi-list-check"></i> {{ project.completed }}/{{ project.tasks }} tasks</span>
+          <span><i class="bi bi-calendar3"></i> {{ project.deadline }}</span>
+        </div>
+
+        <a [routerLink]="['/projects', project.id]" class="open-project">
+          View details <i class="bi bi-arrow-right"></i>
+        </a>
+
+      </article>
+    }
+
+  </div>
+
+</div>
