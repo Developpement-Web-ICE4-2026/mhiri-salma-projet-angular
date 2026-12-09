@@ -1,75 +1,40 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 
+import { DueFilter, TaskPriority } from '../../../models/task.model';
+import { TaskWorkspace, WorkspaceFilters } from '../task-workspace/task-workspace';
+
+/** Page /tasks : tableau global, filtres pilotés par l'URL. */
 @Component({
   selector: 'app-task-list',
-  standalone: true,
-  imports: [],
-  templateUrl: './task-list.html',
-  styleUrl: './task-list.scss'
+  imports: [TaskWorkspace],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="page">
+      <header class="page-header">
+        <h1 class="page-title">{{ mine() ? 'Mes tâches' : 'Tableau' }}</h1>
+      </header>
+
+      <app-task-workspace [initialFilters]="filters()" [syncUrl]="true" />
+    </div>
+  `
 })
 export class TaskList {
+  private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
 
-  selectedFilter = 'All';
+  protected readonly filters = computed<Partial<WorkspaceFilters>>(() => {
+    const params = this.params();
+    const project = Number(params?.get('project'));
 
-  tasks = [
-    {
-      id: 1,
-      title: 'Design login interface',
-      description: 'Create the login page design.',
-      project: 'Website Redesign',
-      priority: 'High',
-      status: 'Completed',
-      deadline: '10 December 2026'
-    },
-    {
-      id: 2,
-      title: 'Create database schema',
-      description: 'Design the application database.',
-      project: 'Mobile Application',
-      priority: 'High',
-      status: 'In Progress',
-      deadline: '15 December 2026'
-    },
-    {
-      id: 3,
-      title: 'Prepare documentation',
-      description: 'Write the project documentation.',
-      project: 'Task Management',
-      priority: 'Medium',
-      status: 'Pending',
-      deadline: '18 December 2026'
-    },
-    {
-      id: 4,
-      title: 'Implement navigation',
-      description: 'Create the main application navigation.',
-      project: 'Website Redesign',
-      priority: 'Medium',
-      status: 'In Progress',
-      deadline: '20 December 2026'
-    },
-    {
-      id: 5,
-      title: 'Test registration form',
-      description: 'Verify registration form validation.',
-      project: 'Mobile Application',
-      priority: 'Low',
-      status: 'Completed',
-      deadline: '12 December 2026'
-    }
-  ];
+    return {
+      search: params?.get('search') ?? '',
+      project_id: Number.isInteger(project) && project > 0 ? project : null,
+      priority: (params?.get('priority') ?? '') as TaskPriority | '',
+      assignee: params?.get('assignee') ?? '',
+      due: (params?.get('due') ?? '') as DueFilter
+    };
+  });
 
-  get filteredTasks() {
-    if (this.selectedFilter === 'All') {
-      return this.tasks;
-    }
-
-    return this.tasks.filter(
-      task => task.status === this.selectedFilter
-    );
-  }
-
-  changeFilter(filter: string): void {
-    this.selectedFilter = filter;
-  }
+  protected readonly mine = computed(() => this.filters().assignee === 'me');
 }

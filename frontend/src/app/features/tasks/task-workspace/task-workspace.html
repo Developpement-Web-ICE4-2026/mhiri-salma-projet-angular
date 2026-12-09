@@ -1,0 +1,198 @@
+<!-- Barre d'outils : recherche, filtres, vue -->
+<div class="toolbar" role="toolbar" aria-label="Filtres des tâches">
+  <div class="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <label for="task-search" class="sr-only">Rechercher une tâche</label>
+    <input id="task-search" type="search" class="input" placeholder="Rechercher par titre ou description"
+           [ngModel]="filters().search" (ngModelChange)="setFilter('search', $event)" />
+  </div>
+
+  @if (!projectId()) {
+    <label class="sr-only" for="filter-project">Projet</label>
+    <select id="filter-project" class="select" [ngModel]="filters().project_id"
+            (ngModelChange)="setFilter('project_id', $event)">
+      <option [ngValue]="null">Tous les projets</option>
+      @for (project of projects.projects(); track project.id) {
+        <option [ngValue]="project.id">{{ project.name }}</option>
+      }
+    </select>
+  }
+
+  <label class="sr-only" for="filter-priority">Priorité</label>
+  <select id="filter-priority" class="select" [ngModel]="filters().priority"
+          (ngModelChange)="setFilter('priority', $event)">
+    <option value="">Toutes priorités</option>
+    @for (priority of priorities; track priority) { <option [value]="priority">{{ priority | label }}</option> }
+  </select>
+
+  <label class="sr-only" for="filter-assignee">Assignée à</label>
+  <select id="filter-assignee" class="select" [ngModel]="filters().assignee"
+          (ngModelChange)="setFilter('assignee', $event)">
+    <option value="">Tout le monde</option>
+    <option value="me">Assignées à moi</option>
+    <option value="unassigned">Non assignées</option>
+    @for (person of people(); track person.id) {
+      <option [value]="'' + person.id">{{ person.name }}</option>
+    }
+  </select>
+
+  <label class="sr-only" for="filter-due">Échéance</label>
+  <select id="filter-due" class="select" [ngModel]="filters().due" (ngModelChange)="setFilter('due', $event)">
+    <option value="">Toutes échéances</option>
+    <option value="overdue">En retard</option>
+    <option value="today">Pour aujourd’hui</option>
+    <option value="week">Sous 7 jours</option>
+    <option value="none">Sans échéance</option>
+  </select>
+
+  @if (activeFilterCount() > 0) {
+    <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">
+      <i class="bi bi-x"></i> Effacer ({{ activeFilterCount() }})
+    </button>
+  }
+
+  <div class="toolbar-end">
+    <div class="segmented" role="group" aria-label="Affichage">
+      <button type="button" [attr.aria-pressed]="view() === 'board'" (click)="view.set('board')">
+        <i class="bi bi-kanban" aria-hidden="true"></i> Kanban
+      </button>
+      <button type="button" [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">
+        <i class="bi bi-list-ul" aria-hidden="true"></i> Liste
+      </button>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openNew()">
+      Nouvelle tâche
+    </button>
+  </div>
+</div>
+
+<p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+@if (error()) {
+  <div class="card">
+    <ui-empty-state heading="Les tâches n’ont pas pu être chargées" [text]="error()">
+      <button type="button" class="btn btn-secondary" (click)="retry()">
+        Réessayer
+      </button>
+    </ui-empty-state>
+  </div>
+} @else if (loading()) {
+  <!-- Squelette de chargement -->
+  <div class="board" aria-busy="true" aria-label="Chargement des tâches">
+    @for (status of statuses; track status) {
+      <section class="column">
+        <header class="column-head"><div class="skeleton" style="height: 14px; width: 40%"></div></header>
+        @for (i of [1, 2, 3]; track i) { <div class="skeleton card-skeleton"></div> }
+      </section>
+    }
+  </div>
+} @else if (view() === 'board') {
+  <div class="board" cdkDropListGroup>
+    @for (status of statuses; track status) {
+      <section class="column" [attr.aria-labelledby]="'col-' + slug(status)">
+        <header class="column-head">
+          <div>
+            <h3 [id]="'col-' + slug(status)">
+              <span class="badge no-dot dot-only" [class]="'status-' + slug(status)" aria-hidden="true"></span>
+              {{ status | label }}
+              <span class="count">{{ columns()[status].length }}</span>
+            </h3>
+          </div>
+          <button type="button" class="icon-btn" (click)="openNew(status)" [attr.aria-label]="'Ajouter une tâche dans ' + (status | label)">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+        </header>
+
+        <div class="drop-zone" cdkDropList [id]="status" [cdkDropListData]="columns()[status]"
+             (cdkDropListDropped)="drop($event)">
+          @for (task of columns()[status]; track task.id) {
+            <app-task-card cdkDrag [cdkDragData]="task" [task]="task" [showProject]="!projectId()"
+                           (open)="openTask($event)" (shift)="shift($event)">
+              <div *cdkDragPlaceholder class="placeholder"></div>
+            </app-task-card>
+          } @empty {
+            <div class="column-empty">
+              <span>{{ activeFilterCount() ? 'Aucune tâche correspondante' : 'Déposez une tâche ici' }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+  <p class="tip">Au clavier : <kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> déplace la carte sélectionnée.</p>
+} @else {
+  <!-- Vue liste -->
+  <div class="card list">
+    <div class="list-head">
+      <span>{{ tasks().length }} {{ tasks().length === 1 ? 'tâche' : 'tâches' }}</span>
+      <label>
+        <span class="label">Trier par</span>
+        <select class="select select-sm" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+          <option value="due">Échéance</option>
+          <option value="priority">Priorité</option>
+          <option value="recent">Création récente</option>
+          <option value="position">Ordre du tableau</option>
+        </select>
+      </label>
+    </div>
+
+    @if (sortedList().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Tâche</th>
+              @if (!projectId()) { <th scope="col">Projet</th> }
+              <th scope="col">Assignée à</th>
+              <th scope="col">Priorité</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Échéance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (task of sortedList(); track task.id) {
+              <tr>
+                <td>
+                  <button type="button" class="row-link" (click)="openTask(task)">{{ task.title }}</button>
+                </td>
+                @if (!projectId()) {
+                  <td class="muted">
+                    @if (task.project_name) {
+                      <span class="inline" [style.--project]="'var(--project-' + task.project_color + ')'">
+                        <span class="project-dot"></span>{{ task.project_name }}
+                      </span>
+                    } @else { Personnelle }
+                  </td>
+                }
+                <td>
+                  @if (task.assignee_name) {
+                    <span class="inline">
+                      <ui-avatar [name]="task.assignee_name" [src]="task.assignee_avatar" [size]="22" [decorative]="true" />
+                      {{ task.assignee_name }}
+                    </span>
+                  } @else { <span class="muted">Personne</span> }
+                </td>
+                <td><span class="badge" [class]="'priority-' + slug(task.priority)">{{ task.priority | label }}</span></td>
+                <td><span class="badge" [class]="'status-' + slug(task.status)">{{ task.status | label }}</span></td>
+                <td [class]="'due ' + dueState(task.due_date, task.status === 'Completed')">
+                  {{ task.due_date | dueLabel }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <ui-empty-state heading="Aucune tâche ne correspond"
+                      text="Essayez une autre recherche ou effacez les filtres pour tout afficher.">
+        @if (activeFilterCount()) {
+          <button type="button" class="btn btn-secondary" (click)="clearFilters()">Effacer les filtres</button>
+        }
+        <button type="button" class="btn btn-primary" (click)="openNew()"><i class="bi bi-plus-lg"></i> Nouvelle tâche</button>
+      </ui-empty-state>
+    }
+  </div>
+}
+
+<app-task-form [draft]="draft()" [lockedProjectId]="projectId()"
+               (saved)="onSaved($event)" (deleted)="onDeleted($event)" (closed)="draft.set(null)" />

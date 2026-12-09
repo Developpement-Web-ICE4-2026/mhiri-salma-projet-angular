@@ -1,0 +1,64 @@
+<div class="auth">
+  <aside class="showcase" aria-hidden="true">
+    <div class="aurora"></div>
+    <div class="grain"></div>
+
+    <a routerLink="/" class="brand" tabindex="-1">
+      <ui-logo [size]="36" tone="light" />
+    </a>
+
+    <div class="pitch">
+      <h2>Le tableau Kanban<br /><span>de toute votre équipe.</span></h2>
+      <p>Projets, tâches, échéances et notifications, réunis sur un seul espace.</p>
+    </div>
+
+    <!-- Fragments de la vraie interface, alimentés par les données de démonstration -->
+    <div class="stack">
+      <div class="glass card-progress">
+        <div class="row">
+          <span class="dot" style="--c: var(--project-slate)"></span>
+          <strong>Maison Atelier — Refonte du site</strong>
+        </div>
+        <div class="meter"><span style="width: 33%"></span></div>
+        <div class="row small"><span>3 / 9 tâches</span><span>33 %</span></div>
+      </div>
+
+      <div class="glass card-task">
+        <div class="row">
+          <span class="pill">Haute</span>
+          <span class="pill ghost">En revue</span>
+        </div>
+        <strong>Intégrer la page catalogue</strong>
+        <div class="row small">
+          <span>Camille Moreau</span>
+          <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="" width="26" height="26" referrerpolicy="no-referrer" />
+        </div>
+      </div>
+
+      <div class="glass card-team">
+        <div class="faces">
+          @for (photo of faces; track photo) {
+            <img [src]="'https://randomuser.me/api/portraits/' + photo + '.jpg'" alt="" width="30" height="30" referrerpolicy="no-referrer" />
+          }
+        </div>
+        <span>7 membres dans l’espace de démonstration</span>
+      </div>
+    </div>
+
+    <p class="foot">© {{ year }} TaskFlow · Angular, Express et MySQL</p>
+  </aside>
+
+  <main class="form-side">
+    <div class="glow" aria-hidden="true"></div>
+    <header class="top">
+      <a routerLink="/" class="mobile-brand" aria-label="TaskFlow, accueil"><ui-logo [size]="30" /></a>
+      <ui-theme-toggle />
+      <a routerLink="/" class="back">Retour à l’accueil</a>
+    </header>
+    <div class="form-card">
+      <h1>{{ heading() }}</h1>
+      @if (subheading()) { <p class="sub">{{ subheading() }}</p> }
+      <ng-content />
+    </div>
+  </main>
+</div>

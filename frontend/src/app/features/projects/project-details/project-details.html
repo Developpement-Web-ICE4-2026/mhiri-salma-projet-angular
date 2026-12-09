@@ -1,61 +1,139 @@
-<div class="page-container">
+<div class="page">
+  <a routerLink="/projects" class="link-quiet back">Tous les projets</a>
 
-  <a routerLink="/projects" class="back-link">
-    <i class="bi bi-arrow-left"></i> Back to projects
-  </a>
-
-  <div class="custom-card details-card">
-
-    <div class="details-header">
-
-      <div class="project-icon" [class]="project.color">
-        <i class="bi bi-folder-fill"></i>
+  @if (error()) {
+    <div class="card">
+      <ui-empty-state heading="Projet indisponible" [text]="error()">
+        <a routerLink="/projects" class="btn btn-secondary">Retour aux projets</a>
+      </ui-empty-state>
+    </div>
+  } @else if (loading()) {
+    <div class="skeleton" style="height: 18px; width: 120px; margin-bottom: 16px"></div>
+    <div class="skeleton" style="height: 44px; width: 50%; margin-bottom: 16px"></div>
+    <div class="skeleton" style="height: 16px; width: 70%; margin-bottom: 40px"></div>
+    <div class="skeleton" style="height: 420px; border-radius: 16px"></div>
+  } @else if (project(); as p) {
+    <header class="hero" [style.--project]="'var(--project-' + p.color + ')'">
+      <div class="hero-main">
+        <h1 class="page-title"><span class="project-dot" aria-hidden="true"></span>{{ p.name }}</h1>
+        <p class="owner">{{ p.my_role === 'owner' ? 'Votre projet' : 'Piloté par ' + p.owner_name }}</p>
+        @if (p.description) { <p class="page-subtitle">{{ p.description }}</p> }
       </div>
 
-      <span class="status-badge">{{ project.status }}</span>
+      <div class="hero-actions">
+        @if (isOwner()) {
+          <button type="button" class="btn btn-secondary" (click)="editing.set(true)">Modifier</button>
+          <button type="button" class="icon-btn danger" (click)="deleteProject()" aria-label="Supprimer le projet" title="Supprimer le projet">
+            <i class="bi bi-trash3"></i>
+          </button>
+        }
+      </div>
 
+      <dl class="facts">
+        <div>
+          <dt>Avancement</dt>
+          <dd>
+            <span class="big">{{ p.progress }}%</span>
+            <span class="progress" aria-hidden="true"><span [style.width.%]="p.progress"></span></span>
+          </dd>
+        </div>
+        <div><dt>Tâches</dt><dd><span class="big">{{ p.completed_count }}</span><span class="of">/ {{ p.task_count }} terminées</span></dd></div>
+        <div><dt>En retard</dt><dd><span class="big" [class.danger]="p.overdue_count">{{ p.overdue_count }}</span></dd></div>
+        <div><dt>Date cible</dt><dd class="date">{{ p.due_date | longDate }}</dd></div>
+        <div>
+          <dt>Équipe</dt>
+          <dd class="avatars">
+            @for (member of p.members.slice(0, 5); track member.id) {
+              <ui-avatar [name]="member.name" [src]="member.avatar_url" [size]="30" />
+            }
+            @if (p.member_count > 5) { <span class="more">+{{ p.member_count - 5 }}</span> }
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Sections du projet">
+      <button role="tab" type="button" id="tab-board" [attr.aria-selected]="tab() === 'board'" aria-controls="panel"
+              (click)="selectTab('board')"><i class="bi bi-kanban" aria-hidden="true"></i> Tableau</button>
+      <button role="tab" type="button" id="tab-members" [attr.aria-selected]="tab() === 'members'" aria-controls="panel"
+              (click)="selectTab('members')"><i class="bi bi-people" aria-hidden="true"></i> Membres <span class="count">{{ p.member_count }}</span></button>
+      <button role="tab" type="button" id="tab-activity" [attr.aria-selected]="tab() === 'activity'" aria-controls="panel"
+              (click)="selectTab('activity')"><i class="bi bi-clock-history" aria-hidden="true"></i> Activité</button>
     </div>
 
-    <h1 class="page-title">{{ project.name }}</h1>
+    <div id="panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
+      @switch (tab()) {
+        @case ('board') {
+          <app-task-workspace [projectId]="p.id" (changed)="refresh()" />
+        }
 
-    <p class="page-subtitle">{{ project.description }}</p>
+        @case ('members') {
+          <div class="members-grid">
+            <section class="card">
+              <ul class="members">
+                @for (member of p.members; track member.id) {
+                  <li>
+                    <ui-avatar [name]="member.name" [src]="member.avatar_url" [size]="40" [decorative]="true" />
+                    <div class="who">
+                      <strong>{{ member.name }} @if (member.id === myId()) { <span class="you">Vous</span> }</strong>
+                      <span>{{ member.job_title || member.email }}</span>
+                    </div>
+                    <span class="badge no-dot">{{ member.role === 'owner' ? 'Propriétaire' : 'Membre' }}</span>
+                    <span class="joined">Arrivé(e) {{ member.joined_at | timeAgo }}</span>
+                    @if (member.role !== 'owner' && (isOwner() || member.id === myId())) {
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="removeMember(member.id, member.name)">
+                        {{ member.id === myId() ? 'Quitter' : 'Retirer' }}
+                      </button>
+                    } @else {
+                      <span class="spacer"></span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
 
-    <div class="details-grid">
+            @if (isOwner()) {
+              <section class="card card-pad invite">
+                <h2 class="section-title">Inviter un membre</h2>
+                <p class="hint">Ajoutez une personne disposant déjà d’un compte TaskFlow. Elle sera notifiée.</p>
+                <form (ngSubmit)="invite()">
+                  <label class="label" for="invite-email">Adresse e-mail</label>
+                  <input id="invite-email" class="input" type="email" name="email" list="user-suggestions"
+                         autocomplete="off" placeholder="prenom@entreprise.com"
+                         [ngModel]="inviteEmail()" (ngModelChange)="onInviteInput($event)" />
+                  <datalist id="user-suggestions">
+                    @for (user of suggestions(); track user.id) { <option [value]="user.email">{{ user.name }}</option> }
+                  </datalist>
+                  <button type="submit" class="btn btn-primary btn-block" [disabled]="!inviteEmail().trim() || inviting()">
+                    @if (inviting()) { <span class="spinner" aria-hidden="true"></span> }
+                    Ajouter au projet
+                  </button>
+                </form>
+              </section>
+            }
+          </div>
+        }
 
-      <div class="detail-item">
-        <span>Project ID</span>
-        <strong>#{{ project.id }}</strong>
-      </div>
-
-      <div class="detail-item">
-        <span>Deadline</span>
-        <strong>{{ project.deadline }}</strong>
-      </div>
-
-      <div class="detail-item">
-        <span>Progress</span>
-        <strong>{{ project.progress }}%</strong>
-      </div>
-
+        @case ('activity') {
+          <section class="card card-pad">
+            <ol class="timeline">
+              @for (item of activity(); track item.id) {
+                <li>
+                  <ui-avatar [name]="item.user_name" [src]="item.user_avatar" [size]="30" [decorative]="true" />
+                  <div>
+                    <p><strong>{{ item.user_name }}</strong> {{ item.message }}</p>
+                    <span>{{ item.created_at | timeAgo }}</span>
+                  </div>
+                </li>
+              } @empty {
+                <ui-empty-state heading="Aucune activité" text="Les modifications de ce projet apparaîtront ici." />
+              }
+            </ol>
+          </section>
+        }
+      }
     </div>
 
-    <h3>Project progress</h3>
-
-    <div class="progress">
-      <div
-        class="progress-bar"
-        [style.width.%]="project.progress">
-      </div>
-    </div>
-
-    <p class="progress-description">
-      {{ project.progress }}% of this project has been completed.
-    </p>
-
-    <a routerLink="/tasks" class="btn-primary-custom">
-      <i class="bi bi-list-check"></i> View tasks
-    </a>
-
-  </div>
-
+    <app-project-form [open]="editing()" [project]="p" (saved)="onSaved($event)" (closed)="editing.set(false)" />
+  }
 </div>

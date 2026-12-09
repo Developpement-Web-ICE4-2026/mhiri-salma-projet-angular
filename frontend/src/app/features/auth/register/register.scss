@@ -1,13 +1,38 @@
-@import "../login/login.scss";
+.strength {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
 
-.auth-page {
-  padding: 30px 15px;
+  span {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
+    transition: background-color var(--base) var(--ease);
+  }
+
+  &[data-level="1"] .on { background: var(--priority-urgent); }
+  &[data-level="2"] .on { background: var(--priority-high); }
+  &[data-level="3"] .on { background: var(--accent); }
+  &[data-level="4"] .on { background: var(--status-done); }
 }
 
-.auth-card {
-  max-width: 460px;
+.btn-primary {
+  margin-top: 8px;
 }
 
-.auth-heading {
-  margin-bottom: 25px;
+.switch {
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: center;
+
+  a {
+    color: var(--text);
+    font-weight: 500;
+    border-bottom: 1px solid var(--line-strong);
+
+    &:hover {
+      border-color: var(--accent);
+    }
+  }
 }

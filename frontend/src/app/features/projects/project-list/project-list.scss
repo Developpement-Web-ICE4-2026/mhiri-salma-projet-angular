@@ -1,103 +1,172 @@
-.page-header {
+.toolbar {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
-  margin-bottom: 25px;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
-.project-count {
-  color: var(--muted);
-  font-weight: 700;
-  margin-bottom: 18px;
-}
+.search {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 320px;
 
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-}
-
-.project-card {
-  transition: transform 0.2s, box-shadow 0.2s;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(83, 65, 105, 0.08);
+  i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--faint);
+    font-size: 13px;
   }
+
+  .input {
+    min-height: 38px;
+    height: 38px;
+    padding-left: 36px;
+    font-size: 13px;
+  }
+}
+
+.count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.span-all {
+  grid-column: 1 / -1;
+}
+
+.card-skeleton {
+  height: 260px;
+  border-radius: var(--radius-lg);
+}
+
+.project {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow: hidden;
 
   h2 {
-    font-size: 20px;
-    font-weight: 800;
-    margin-top: 20px;
+    margin-top: 18px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
   }
 }
 
-.project-header {
+.head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.project-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
-  display: grid;
-  place-items: center;
-  font-size: 21px;
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
-.lavender { background: var(--lavender); color: #7663b3; }
-.pink { background: var(--pink); color: #c16e96; }
-.mint { background: var(--mint); color: #5d9b79; }
-.peach { background: var(--peach); color: #c18a50; }
-
-.progress-label {
-  font-weight: 800;
-  color: var(--primary-dark);
+.overdue {
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .description {
+  display: -webkit-box;
+  margin-top: 8px;
+  min-height: 42px;
+  overflow: hidden;
   color: var(--muted);
-  min-height: 45px;
+  font-size: 13.5px;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
-.progress {
-  height: 8px;
-  background: #f0edf3;
-  border-radius: 20px;
-  margin: 20px 0;
-}
-
-.progress-bar {
-  background: var(--primary);
-  border-radius: 20px;
-}
-
-.project-meta {
+.progress-row {
   display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 12px;
-}
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 20px;
 
-.open-project {
-  display: inline-block;
-  margin-top: 22px;
-  text-decoration: none;
-  font-weight: 800;
-}
-
-@media (max-width: 700px) {
-  .project-grid {
-    grid-template-columns: 1fr;
+  .progress {
+    flex: 1;
   }
 
-  .page-header {
-    align-items: flex-start;
-    flex-direction: column;
+  .progress > span {
+    background: var(--project);
+  }
+}
+
+.pct {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.avatars {
+  display: flex;
+
+  ui-avatar + ui-avatar {
+    margin-left: -8px;
+  }
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.facts {
+  display: flex;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .overdue {
+    font-size: 12.5px;
+  }
+
+  .today,
+  .soon {
+    color: var(--accent-deep);
   }
 }

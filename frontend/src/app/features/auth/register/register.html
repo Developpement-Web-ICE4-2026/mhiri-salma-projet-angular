@@ -1,83 +1,56 @@
-<div class="auth-page">
-
-  <div class="auth-card">
-
-    <div class="brand">
-      <div class="brand-icon">
-        <i class="bi bi-check2-circle"></i>
+<app-auth-shell heading="Créer votre compte">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error()) {
+      <div class="alert alert-error" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ error() }}</span>
       </div>
-      <h2>TaskFlow</h2>
+    }
+
+    <div class="field">
+      <label class="label" for="name">Nom complet</label>
+      <input id="name" class="input" formControlName="name" autocomplete="name" placeholder="Camille Martin"
+             [class.is-invalid]="invalid('name')" [attr.aria-invalid]="invalid('name')" aria-describedby="name-error" />
+      @if (invalid('name')) { <span class="field-error" id="name-error">Veuillez saisir votre nom.</span> }
     </div>
 
-    <div class="auth-heading">
-      <h1>Create your account</h1>
-      <p>Start organizing your work today.</p>
+    <div class="field">
+      <label class="label" for="email">Adresse e-mail</label>
+      <input id="email" type="email" class="input" formControlName="email" autocomplete="email"
+             placeholder="vous@entreprise.com" [class.is-invalid]="invalid('email')"
+             [attr.aria-invalid]="invalid('email')" aria-describedby="email-error" />
+      @if (invalid('email')) { <span class="field-error" id="email-error">Veuillez saisir une adresse e-mail valide.</span> }
     </div>
 
-    <form (ngSubmit)="register()">
-
-      <div class="mb-3">
-        <label for="name">Full name</label>
-        <input
-          id="name"
-          class="form-control"
-          type="text"
-          name="name"
-          [(ngModel)]="name"
-          placeholder="Your name"
-          required
-        >
+    <div class="field">
+      <label class="label" for="password">Mot de passe</label>
+      <input id="password" type="password" class="input" formControlName="password" autocomplete="new-password"
+             placeholder="8 caractères minimum" [class.is-invalid]="invalid('password')"
+             [attr.aria-invalid]="invalid('password')" aria-describedby="password-help" />
+      <div class="strength" [attr.data-level]="strength()" aria-hidden="true">
+        @for (i of [1, 2, 3, 4]; track i) { <span [class.on]="strength() >= i"></span> }
       </div>
+      <span class="field-hint" id="password-help" [class.field-error]="invalid('password')">
+        @if (invalid('password')) { Utilisez au moins 8 caractères. }
+        @else if (strength()) { Robustesse : {{ strengthLabel() }} }
+        @else { 8 caractères ou plus, en mêlant lettres, chiffres et symboles. }
+      </span>
+    </div>
 
-      <div class="mb-3">
-        <label for="email">Email address</label>
-        <input
-          id="email"
-          class="form-control"
-          type="email"
-          name="email"
-          [(ngModel)]="email"
-          placeholder="you@example.com"
-          required
-        >
-      </div>
+    <div class="field">
+      <label class="label" for="confirmPassword">Confirmer le mot de passe</label>
+      <input id="confirmPassword" type="password" class="input" formControlName="confirmPassword"
+             autocomplete="new-password" placeholder="Répétez votre mot de passe"
+             [class.is-invalid]="invalid('confirmPassword')" [attr.aria-invalid]="invalid('confirmPassword')"
+             aria-describedby="confirm-error" />
+      @if (invalid('confirmPassword')) { <span class="field-error" id="confirm-error">Les mots de passe ne correspondent pas.</span> }
+    </div>
 
-      <div class="mb-3">
-        <label for="password">Password</label>
-        <input
-          id="password"
-          class="form-control"
-          type="password"
-          name="password"
-          [(ngModel)]="password"
-          placeholder="Create a password"
-          required
-        >
-      </div>
+    <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="loading()">
+      @if (loading()) { <span class="spinner" aria-hidden="true"></span> Création du compte… }
+      @else { Créer mon compte }
+    </button>
+  </form>
 
-      <div class="mb-3">
-        <label for="confirmPassword">Confirm password</label>
-        <input
-          id="confirmPassword"
-          class="form-control"
-          type="password"
-          name="confirmPassword"
-          [(ngModel)]="confirmPassword"
-          placeholder="Repeat your password"
-          required
-        >
-      </div>
-
-      <button type="submit" class="btn-primary-custom w-100">
-        Create account <i class="bi bi-arrow-right"></i>
-      </button>
-
-    </form>
-
-    <p class="auth-footer">
-      Already have an account?
-      <a routerLink="/login">Sign in</a>
-    </p>
-
-  </div>
-</div>
+  <p class="switch">Déjà inscrit ? <a routerLink="/login">Se connecter</a></p>
+</app-auth-shell>

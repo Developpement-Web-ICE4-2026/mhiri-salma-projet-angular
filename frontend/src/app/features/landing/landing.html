@@ -1,0 +1,179 @@
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+<!-- Navigation -->
+<header class="nav" [class.scrolled]="scrolled()">
+  <div class="nav-inner">
+    <a routerLink="/" class="brand" aria-label="TaskFlow, accueil">
+      <ui-logo [size]="34" />
+    </a>
+
+    <nav class="links" [class.open]="menuOpen()" aria-label="Sections">
+      <a href="#fonctionnalites" (click)="menuOpen.set(false)">Fonctionnalités</a>
+      <a href="#apercu" (click)="menuOpen.set(false)">Aperçu</a>
+      <a href="#chiffres" (click)="menuOpen.set(false)">Équipe</a>
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/dashboard" class="btn btn-primary btn-sm mobile-only">Ouvrir l’application</a>
+      } @else {
+        <a routerLink="/login" class="mobile-only">Se connecter</a>
+        <a routerLink="/register" class="btn btn-primary btn-sm mobile-only">Créer un compte</a>
+      }
+    </nav>
+
+    <div class="actions">
+      <ui-theme-toggle />
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/dashboard" class="btn btn-primary btn-sm">Ouvrir l’application</a>
+      } @else {
+        <a routerLink="/login" class="btn btn-ghost btn-sm">Se connecter</a>
+        <a routerLink="/register" class="btn btn-primary btn-sm">Créer un compte</a>
+      }
+      <button type="button" class="icon-btn burger" (click)="menuOpen.set(!menuOpen())"
+              [attr.aria-expanded]="menuOpen()" aria-label="Menu">
+        <i class="bi" [class]="menuOpen() ? 'bi-x-lg' : 'bi-list'"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="contenu">
+  <!-- Hero : scène sombre, particules 3D et maquette du produit -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-stage">
+      <div class="aurora" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="hero-scene" aria-hidden="true"><app-hero-scene /></div>
+
+      <div class="hero-content">
+        <p class="kicker hero-in" style="--d: 0ms">
+          <span class="faces">
+            @for (member of team.slice(0, 4); track member.name) {
+              <img [src]="member.photo" alt="" width="24" height="24" referrerpolicy="no-referrer" />
+            }
+          </span>
+          Compte de démonstration inclus : 7 membres, 6 projets, 38 tâches
+        </p>
+        <h1 id="hero-title" class="hero-in" style="--d: 100ms">
+          Le tableau Kanban<br />
+          <span class="soft">de tous vos projets.</span>
+        </h1>
+        <p class="lead hero-in" style="--d: 200ms">
+          Glissez une carte d’une colonne à l’autre, son statut est enregistré.
+          Assignez, filtrez et suivez chaque échéance avec votre équipe.
+        </p>
+        <div class="cta hero-in" style="--d: 300ms">
+          <a routerLink="/register" class="btn btn-light btn-lg">Créer un compte</a>
+          <a routerLink="/login" class="btn btn-glass btn-lg">Explorer la démo</a>
+        </div>
+      </div>
+
+      <!-- Aperçu produit en 3D : la maquette se redresse au défilement -->
+      <div id="apercu" class="preview" aria-hidden="true">
+        <div class="stage">
+          <app-product-board />
+
+          <div class="float float-a">
+            <span class="float-avatar"></span>
+            <div><strong>Inès</strong> a terminé « Définir la direction artistique »<small>à l’instant</small></div>
+          </div>
+          <div class="float float-b">
+            <span class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" /><circle cx="18" cy="18" r="15" class="arc" /></svg></span>
+            <div><strong>33 %</strong><small>Refonte du site</small></div>
+          </div>
+          <div class="float float-c">
+            <span class="badge-mini"></span> Glisser vers « Terminé »
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fonctionnalités -->
+  <section id="fonctionnalites" class="section features" aria-labelledby="features-title">
+    <div class="container">
+      <header class="section-head" reveal>
+        <h2 id="features-title">Ce que fait TaskFlow</h2>
+      </header>
+
+      <div class="feature-grid">
+        @for (feature of features; track feature.title; let i = $index) {
+          <article class="feature" [reveal]="i * 70">
+            <app-feature-fragment [kind]="feature.kind" [team]="team" aria-hidden="true" />
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.text }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Chiffres -->
+  <section id="chiffres" class="section figures-section" aria-labelledby="figures-title" #figuresRef>
+    <div class="container">
+      <header class="section-head" reveal>
+        <h2 id="figures-title">Une équipe de démonstration déjà au travail</h2>
+      </header>
+
+      <ul class="team" reveal>
+        @for (member of team; track member.name) {
+          <li>
+            <img [src]="member.photo" [alt]="member.name" width="96" height="96" loading="lazy" referrerpolicy="no-referrer" />
+            <strong>{{ member.name }}</strong>
+            <span>{{ member.job }}</span>
+          </li>
+        }
+      </ul>
+
+      <dl class="figures">
+        @for (figure of figures; track figure.label; let i = $index) {
+          <div [reveal]="i * 80">
+            <dt>{{ figure.label }}</dt>
+            <dd>{{ counts()[i] }}{{ figure.suffix }}</dd>
+          </div>
+        }
+      </dl>
+
+    </div>
+  </section>
+
+  <!-- Appel à l'action -->
+  <section class="section final" aria-labelledby="final-title">
+    <div class="container final-inner" reveal>
+      <h2 id="final-title">Mettez de l’ordre dans vos projets.</h2>
+      <div class="cta">
+        <a routerLink="/register" class="btn btn-primary btn-lg">Créer un compte</a>
+        <a routerLink="/login" class="btn btn-secondary btn-lg">Se connecter</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Pied de page -->
+<footer class="footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a routerLink="/" class="brand">
+        <ui-logo [size]="34" />
+      </a>
+      <p>Projets, tâches et équipes sur un seul tableau.</p>
+    </div>
+    <nav aria-label="Produit">
+      <h3>Produit</h3>
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#apercu">Aperçu</a>
+      <a href="#chiffres">Équipe</a>
+    </nav>
+    <nav aria-label="Compte">
+      <h3>Compte</h3>
+      <a routerLink="/login">Connexion</a>
+      <a routerLink="/register">Inscription</a>
+    </nav>
+    <div>
+      <h3>Projet</h3>
+      <p>Projet académique<br />Angular, Express et MySQL</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {{ year }} TaskFlow</span>
+    <a href="#contenu" class="link-quiet">Haut de page</a>
+  </div>
+</footer>

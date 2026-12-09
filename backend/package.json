@@ -1,14 +1,13 @@
 {
-  "name": "angular_projet",
+  "name": "taskflow-backend",
   "version": "1.0.0",
-  "description": "## Description TaskFlow est une application web pour la gestion des taches personelles ## Technologies - Angular - TypeScript - Bootstrap - Node.js - Express.js - MySQL - Swagger UI - Docker",
+  "description": "TaskFlow REST API (Express + MySQL)",
   "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "db:seed": "node src/database/cli.js seed",
+    "db:reset": "node src/database/cli.js reset"
   },
   "keywords": [],
   "author": "",
@@ -19,11 +18,10 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.24.6",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14",
-    "swagger-jsdoc": "^6.3.0",
-    "swagger-ui-express": "^5.0.1"
+    "nodemon": "^3.1.14"
   }
 }

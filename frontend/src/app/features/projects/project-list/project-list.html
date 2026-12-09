@@ -1,57 +1,85 @@
-<div class="page-container">
-
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">My Projects <span>📁</span></h1>
-      <p class="page-subtitle">Organize your ideas and keep your work moving.</p>
-    </div>
-
-    <button class="btn-primary-custom" type="button" disabled
-      title="Project creation will be implemented next">
-      <i class="bi bi-plus-lg"></i> New project
+<div class="page">
+  <header class="page-header">
+    <h1 class="page-title">Vos projets</h1>
+    <button type="button" class="btn btn-primary" (click)="formOpen.set(true)">
+      Nouveau projet
     </button>
+  </header>
+
+  <div class="toolbar">
+    <div class="search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label for="project-search" class="sr-only">Rechercher un projet</label>
+      <input id="project-search" type="search" class="input" placeholder="Rechercher un projet"
+             [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </div>
+    <div class="segmented" role="group" aria-label="Filtrer par rôle">
+      <button type="button" [attr.aria-pressed]="scope() === 'all'" (click)="scope.set('all')">Tous</button>
+      <button type="button" [attr.aria-pressed]="scope() === 'owner'" (click)="scope.set('owner')">Les miens</button>
+      <button type="button" [attr.aria-pressed]="scope() === 'member'" (click)="scope.set('member')">Partagés avec moi</button>
+    </div>
+    <span class="count">{{ projects().length }} sur {{ total() }}</span>
   </div>
 
-  <div class="project-count">
-    <i class="bi bi-folder2-open"></i>
-    {{ projects.length }} projects
-  </div>
-
-  <div class="project-grid">
-
-    @for (project of projects; track project.id) {
-      <article class="custom-card project-card">
-
-        <div class="project-header">
-          <div class="project-icon" [class]="project.color">
-            <i class="bi bi-folder-fill"></i>
+  @if (error()) {
+    <div class="card">
+      <ui-empty-state heading="Les projets n’ont pas pu être chargés" [text]="error()">
+        <button type="button" class="btn btn-secondary" (click)="load()">Réessayer</button>
+      </ui-empty-state>
+    </div>
+  } @else if (loading() && !total()) {
+    <div class="grid" aria-busy="true">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) { <div class="skeleton card-skeleton"></div> }
+    </div>
+  } @else if (!total()) {
+    <div class="card">
+      <ui-empty-state heading="Créez votre premier projet"
+                      text="Créez un projet pour y ajouter des tâches et inviter des membres.">
+        <button type="button" class="btn btn-primary" (click)="formOpen.set(true)">Nouveau projet</button>
+      </ui-empty-state>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (project of projects(); track project.id) {
+        <a class="card card-interactive project" [routerLink]="['/projects', project.id]"
+           [style.--project]="'var(--project-' + project.color + ')'">
+          <div class="head">
+            <span class="tag"><span class="project-dot" aria-hidden="true"></span>{{ project.my_role === 'owner' ? 'Propriétaire' : 'Membre' }}</span>
+            @if (project.overdue_count) {
+              <span class="overdue"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ project.overdue_count }} en retard</span>
+            }
           </div>
 
-          <span class="progress-label">{{ project.progress }}%</span>
-        </div>
+          <h2>{{ project.name }}</h2>
+          <p class="description">{{ project.description || 'Pas encore de description.' }}</p>
 
-        <h2>{{ project.name }}</h2>
-        <p class="description">{{ project.description }}</p>
-
-        <div class="progress">
-          <div
-            class="progress-bar"
-            [style.width.%]="project.progress">
+          <div class="progress-row">
+            <span class="progress" aria-hidden="true"><span [style.width.%]="project.progress"></span></span>
+            <span class="pct">{{ project.progress }}%</span>
           </div>
-        </div>
 
-        <div class="project-meta">
-          <span><i class="bi bi-list-check"></i> {{ project.completed }}/{{ project.tasks }} tasks</span>
-          <span><i class="bi bi-calendar3"></i> {{ project.deadline }}</span>
-        </div>
-
-        <a [routerLink]="['/projects', project.id]" class="open-project">
-          View details <i class="bi bi-arrow-right"></i>
+          <footer>
+            <div class="avatars" [attr.aria-label]="project.member_count + ' membres'">
+              @for (member of project.members.slice(0, 4); track member.id) {
+                <ui-avatar [name]="member.name" [src]="member.avatar_url" [size]="28" />
+              }
+              @if (project.member_count > 4) { <span class="more">+{{ project.member_count - 4 }}</span> }
+            </div>
+            <div class="facts">
+              <span><i class="bi bi-check2-square" aria-hidden="true"></i> {{ project.completed_count }}/{{ project.task_count }}</span>
+              @if (project.due_date) {
+                <span [class]="dueState(project.due_date)"><i class="bi bi-flag" aria-hidden="true"></i> {{ project.due_date | dueLabel }}</span>
+              }
+            </div>
+          </footer>
         </a>
-
-      </article>
-    }
-
-  </div>
-
+      } @empty {
+        <div class="card span-all">
+          <ui-empty-state heading="Aucun projet ne correspond" text="Essayez une autre recherche ou un autre filtre." />
+        </div>
+      }
+    </div>
+  }
 </div>
+
+<app-project-form [open]="formOpen()" (saved)="onCreated($event)" (closed)="formOpen.set(false)" />

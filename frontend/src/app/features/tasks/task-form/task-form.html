@@ -1,0 +1,82 @@
+<ui-dialog variant="drawer" [open]="!!draft()" [heading]="editing() ? 'Modifier la tâche' : 'Nouvelle tâche'"
+           [meta]="editing()?.project_name || (editing() ? 'Tâche personnelle' : '')" (closed)="closed.emit()">
+  <form id="task-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label class="label" for="task-title">Titre</label>
+      <input id="task-title" class="input" formControlName="title" placeholder="Que faut-il faire ?"
+             [class.is-invalid]="titleInvalid" [attr.aria-invalid]="titleInvalid" aria-describedby="task-title-error" />
+      @if (titleInvalid) { <span class="field-error" id="task-title-error">Le titre est obligatoire.</span> }
+    </div>
+
+    <div class="field">
+      <label class="label" for="task-description">Description</label>
+      <textarea id="task-description" class="textarea" formControlName="description"
+                placeholder="Contexte, liens ou critères d’acceptation"></textarea>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label class="label" for="task-status">Statut</label>
+        <select id="task-status" class="select" formControlName="status">
+          @for (status of statuses; track status) { <option [value]="status">{{ status | label }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="task-priority">Priorité</label>
+        <select id="task-priority" class="select" formControlName="priority">
+          @for (priority of priorities; track priority) { <option [value]="priority">{{ priority | label }}</option> }
+        </select>
+      </div>
+    </div>
+
+    <div class="field-row">
+      @if (!lockedProjectId()) {
+        <div class="field">
+          <label class="label" for="task-project">Projet</label>
+          <select id="task-project" class="select" formControlName="project_id">
+            <option [ngValue]="null">Personnelle (sans projet)</option>
+            @for (project of projects.projects(); track project.id) {
+              <option [ngValue]="project.id">{{ project.name }}</option>
+            }
+          </select>
+        </div>
+      }
+      <div class="field">
+        <label class="label" for="task-assignee">Assignée à</label>
+        <select id="task-assignee" class="select" formControlName="assignee_id">
+          <option [ngValue]="null">Personne</option>
+          @for (member of assignees(); track member.id) {
+            <option [ngValue]="member.id">{{ member.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="task-due">Échéance</label>
+        <input id="task-due" type="date" class="input" formControlName="due_date" />
+      </div>
+    </div>
+  </form>
+
+  @if (editing(); as task) {
+    <dl class="details">
+      <div><dt>Créée par</dt><dd>{{ task.creator_name }}</dd></div>
+      <div><dt>Création</dt><dd>{{ task.created_at | timeAgo }}</dd></div>
+      @if (task.completed_at) {
+        <div><dt>Terminée le</dt><dd>{{ task.completed_at | longDate }}</dd></div>
+      }
+    </dl>
+  }
+
+  <ng-container dialog-footer>
+    @if (editing()) {
+      <button type="button" class="btn btn-ghost delete" (click)="remove()">
+        <i class="bi bi-trash3"></i> Supprimer
+      </button>
+    }
+    <button type="button" class="btn btn-ghost" (click)="closed.emit()">Annuler</button>
+    <button type="submit" form="task-form" class="btn btn-primary" [disabled]="saving()">
+      @if (saving()) { <span class="spinner" aria-hidden="true"></span> }
+      {{ editing() ? 'Enregistrer' : 'Créer la tâche' }}
+    </button>
+  </ng-container>
+</ui-dialog>

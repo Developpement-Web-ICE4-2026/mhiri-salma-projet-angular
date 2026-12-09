@@ -1,15 +1,20 @@
-<div class="app-container">
+<a class="skip-link" href="#main">Aller au contenu</a>
 
-  <app-navbar></app-navbar>
+<div class="shell" [class.menu-open]="menuOpen()">
+  <aside class="side">
+    <app-sidebar (navigate)="menuOpen.set(false)" />
+  </aside>
 
-  <div class="main-content">
+  @if (menuOpen()) {
+    <div class="scrim" (click)="menuOpen.set(false)" aria-hidden="true"></div>
+  }
 
-    <app-sidebar></app-sidebar>
-
-    <main class="page-content">
-      <router-outlet></router-outlet>
+  <div class="content">
+    <app-navbar (menu)="menuOpen.set(true)" />
+    <main id="main" tabindex="-1">
+      <router-outlet />
     </main>
-
   </div>
-
 </div>
+
+<ui-confirm-host />

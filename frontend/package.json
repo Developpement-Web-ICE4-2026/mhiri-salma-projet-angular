@@ -12,6 +12,7 @@
   "private": true,
   "packageManager": "npm@10.8.1",
   "dependencies": {
+    "@angular/cdk": "~22.3.0",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
@@ -20,7 +21,9 @@
     "@angular/platform-server": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@angular/ssr": "^22.3.0",
-    "bootstrap": "^5.3.9",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "bootstrap-icons": "^1.13.2",
     "express": "^5.1.0",
     "rxjs": "~7.8.0",

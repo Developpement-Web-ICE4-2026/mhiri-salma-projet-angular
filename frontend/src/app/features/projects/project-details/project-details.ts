@@ -1,67 +1,204 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+import { AuthService } from '../../../core/services/auth.service';
+import { ConfirmService } from '../../../core/services/confirm.service';
+import { ProjectService } from '../../../core/services/project.service';
+import { ToastService, errorMessage } from '../../../core/services/toast.service';
+import { WorkspaceService } from '../../../core/services/workspace.service';
+import { Activity } from '../../../models/activity.model';
+import { Project } from '../../../models/project.model';
+import { User } from '../../../models/user.model';
+import { LongDatePipe, TimeAgoPipe } from '../../../shared/pipes/dates';
+import { Avatar } from '../../../shared/ui/avatar';
+import { EmptyState } from '../../../shared/ui/empty-state';
+import { TaskWorkspace } from '../../tasks/task-workspace/task-workspace';
+import { ProjectForm } from '../project-form/project-form';
+
+type Tab = 'board' | 'members' | 'activity';
 
 @Component({
   selector: 'app-project-details',
-  standalone: true,
-  imports: [RouterLink],
+  imports: [
+    RouterLink, FormsModule, Avatar, EmptyState, TaskWorkspace, ProjectForm, LongDatePipe, TimeAgoPipe
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './project-details.html',
   styleUrl: './project-details.scss'
 })
-export class ProjectDetails implements OnInit {
+export class ProjectDetails {
+  private readonly service = inject(ProjectService);
+  private readonly workspace = inject(WorkspaceService);
+  private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
 
-  projectId = 0;
+  /** Paramètre de route :id (liaison automatique du routeur). */
+  readonly id = input.required<string>();
+  protected readonly projectId = computed(() => Number(this.id()));
 
-  projects = [
-    {
-      id: 1,
-      name: 'Website Redesign',
-      description: 'Redesigning the company website and improving user experience.',
-      progress: 75,
-      deadline: '20 December 2026',
-      status: 'In Progress',
-      color: 'lavender'
-    },
-    {
-      id: 2,
-      name: 'Mobile Application',
-      description: 'Developing a mobile application for project management.',
-      progress: 45,
-      deadline: '25 December 2026',
-      status: 'In Progress',
-      color: 'pink'
-    },
-    {
-      id: 3,
-      name: 'Task Management',
-      description: 'Building a platform to organize daily tasks.',
-      progress: 90,
-      deadline: '15 December 2026',
-      status: 'In Progress',
-      color: 'mint'
-    },
-    {
-      id: 4,
-      name: 'Marketing Campaign',
-      description: 'Preparing a new digital marketing campaign.',
-      progress: 30,
-      deadline: '30 December 2026',
-      status: 'Pending',
-      color: 'peach'
+  protected readonly project = signal<Project | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly error = signal('');
+  protected readonly tab = signal<Tab>('board');
+  protected readonly editing = signal(false);
+  protected readonly activity = signal<Activity[]>([]);
+
+  protected readonly inviteEmail = signal('');
+  protected readonly inviting = signal(false);
+  protected readonly suggestions = signal<User[]>([]);
+  private readonly search$ = new Subject<string>();
+
+  protected readonly isOwner = computed(() => this.project()?.my_role === 'owner');
+  protected readonly myId = computed(() => this.auth.currentUser()?.id);
+
+  constructor() {
+    effect(() => {
+      const id = this.projectId();
+      untracked(() => {
+        this.tab.set('board');
+        this.load(id);
+      });
+    });
+
+    this.search$
+      .pipe(
+        debounceTime(200),
+        distinctUntilChanged(),
+        switchMap(term => this.workspace.searchUsers(term)),
+        takeUntilDestroyed()
+      )
+      .subscribe(users => {
+        const members = new Set(this.project()?.members.map(member => member.id));
+        this.suggestions.set(users.filter(user => !members.has(user.id)).slice(0, 8));
+      });
+  }
+
+  private load(id: number, silent = false): void {
+    if (!Number.isInteger(id) || id <= 0) {
+      this.error.set('Ce projet n’existe pas.');
+      this.loading.set(false);
+      return;
     }
-  ];
 
-  project = this.projects[0];
+    if (!silent) this.loading.set(true);
+    this.error.set('');
 
-  constructor(private route: ActivatedRoute) {}
+    this.service.getProject(id).subscribe({
+      next: project => {
+        this.project.set(project);
+        this.loading.set(false);
+      },
+      error: error => {
+        this.error.set(
+          error?.status === 404 ? 'Ce projet n’existe pas ou vous n’en êtes pas membre.' : errorMessage(error)
+        );
+        this.loading.set(false);
+      }
+    });
+  }
 
-  ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
-      this.projectId = Number(params.get('id'));
+  protected refresh(): void {
+    this.load(this.projectId(), true);
+    if (this.tab() === 'activity') this.loadActivity();
+  }
 
-      this.project =
-        this.projects.find(p => p.id === this.projectId) ??
-        this.projects[0];
+  protected selectTab(tab: Tab): void {
+    this.tab.set(tab);
+    if (tab === 'activity') this.loadActivity();
+    if (tab === 'members') this.search$.next('');
+  }
+
+  private loadActivity(): void {
+    this.workspace.getActivities(this.projectId(), 40).subscribe({
+      next: items => this.activity.set(items),
+      error: () => this.activity.set([])
+    });
+  }
+
+  protected onInviteInput(value: string): void {
+    this.inviteEmail.set(value);
+    this.search$.next(value.trim());
+  }
+
+  protected invite(): void {
+    const email = this.inviteEmail().trim();
+    if (!email || this.inviting()) return;
+
+    this.inviting.set(true);
+    this.service.addMember(this.projectId(), email).subscribe({
+      next: members => {
+        this.inviting.set(false);
+        this.inviteEmail.set('');
+        this.project.update(project => (project ? { ...project, members, member_count: members.length } : project));
+        this.toast.success('Membre ajouté au projet.');
+        this.service.refresh();
+        this.search$.next('');
+      },
+      error: error => {
+        this.inviting.set(false);
+        this.toast.error(errorMessage(error, 'Impossible d’ajouter ce membre.'));
+      }
+    });
+  }
+
+  protected async removeMember(memberId: number, name: string): Promise<void> {
+    const leaving = memberId === this.myId();
+    const confirmed = await this.confirm.ask({
+      title: leaving ? 'Quitter ce projet ?' : `Retirer ${name} ?`,
+      message: leaving
+        ? 'Vous perdrez l’accès à ses tâches. Vos tâches assignées seront libérées.'
+        : `${name} perdra l’accès au projet. Ses tâches seront libérées.`,
+      confirmLabel: leaving ? 'Quitter le projet' : 'Retirer le membre',
+      danger: true
+    });
+    if (!confirmed) return;
+
+    this.service.removeMember(this.projectId(), memberId).subscribe({
+      next: members => {
+        this.service.refresh();
+        if (leaving) {
+          this.toast.success('Vous avez quitté le projet.');
+          this.router.navigate(['/projects']);
+          return;
+        }
+        this.project.update(project => (project ? { ...project, members, member_count: members.length } : project));
+        this.toast.success(`${name} a été retiré(e) du projet.`);
+      },
+      error: error => this.toast.error(errorMessage(error, 'Impossible de retirer ce membre.'))
+    });
+  }
+
+  protected onSaved(project: Project): void {
+    this.editing.set(false);
+    this.project.set(project);
+  }
+
+  protected async deleteProject(): Promise<void> {
+    const project = this.project();
+    if (!project) return;
+
+    const confirmed = await this.confirm.ask({
+      title: 'Supprimer ce projet ?',
+      message: `« ${project.name} » et ses ${project.task_count} tâches seront définitivement supprimés. Cette action est irréversible.`,
+      confirmLabel: 'Supprimer le projet',
+      danger: true
+    });
+    if (!confirmed) return;
+
+    this.service.deleteProject(project.id).subscribe({
+      next: () => {
+        this.toast.success('Projet supprimé.');
+        this.service.refresh();
+        this.router.navigate(['/projects']);
+      },
+      error: error => this.toast.error(errorMessage(error, 'Impossible de supprimer le projet.'))
     });
   }
 }

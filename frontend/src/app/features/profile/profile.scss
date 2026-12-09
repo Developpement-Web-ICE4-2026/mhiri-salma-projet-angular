@@ -1,0 +1,261 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* ---- Carte d'identité --------------------------------------------------- */
+
+.identity {
+  position: sticky;
+  top: 96px;
+  overflow: hidden;
+  padding: 0 28px 28px;
+  text-align: center;
+}
+
+.identity-cover {
+  height: 112px;
+  margin: 0 -28px;
+  background: linear-gradient(120deg, #edc4ff 0%, #f3e9ff 45%, #e3e4ff 100%);
+  border-bottom: 1px solid var(--line);
+}
+
+.photo {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  margin: -68px auto 0;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  transition: box-shadow var(--base) var(--ease), transform var(--base) var(--ease);
+
+  ui-avatar {
+    --avatar-ring: transparent;
+  }
+
+  &.dragging {
+    box-shadow: 0 0 0 3px var(--accent), var(--shadow-lg);
+    transform: scale(1.03);
+  }
+}
+
+.photo-action {
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent-deep);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+
+  &:hover {
+    background: var(--accent-press);
+    transform: scale(1.06);
+  }
+}
+
+.photo:has(#avatar-input:focus-visible) .photo-action {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.photo-busy {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-glass);
+  backdrop-filter: blur(2px);
+}
+
+.identity-name {
+  margin-top: 18px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.identity-role {
+  margin-top: 4px;
+  color: var(--accent-deep);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.identity-meta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.identity-meta:first-of-type {
+  margin-top: 16px;
+}
+
+.photo-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+
+  label.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+.photo-hint {
+  max-width: 30ch;
+  margin: 10px auto 0;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 26px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--line);
+  text-align: left;
+
+  > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    padding: 14px 16px;
+    background: var(--surface);
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .alert-figure dd {
+    color: var(--danger);
+  }
+}
+
+.sk-label {
+  width: 60%;
+  height: 10px;
+}
+
+.sk-value {
+  width: 36px;
+  height: 24px;
+  margin-bottom: 4px;
+}
+
+.stats-error {
+  grid-column: 1 / -1;
+  padding: 16px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.completion {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.completion-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+
+/* ---- Formulaires -------------------------------------------------------- */
+
+.forms {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.form-head {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+
+  p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .identity {
+    position: static;
+  }
+
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

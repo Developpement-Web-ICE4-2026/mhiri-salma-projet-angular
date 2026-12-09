@@ -1,10 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>Frontend</title>
+  <title>TaskFlow, le tableau Kanban de vos projets</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TaskFlow réunit projets, tâches et équipes sur un tableau Kanban : glisser-déposer, assignation, échéances et tableau de bord.">
+  <meta name="theme-color" content="#f6f2ff">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Applique le thème mémorisé avant le premier rendu (évite un flash clair) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('taskflow.theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>

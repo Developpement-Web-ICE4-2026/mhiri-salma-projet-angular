@@ -1,0 +1,312 @@
+:host {
+  display: block;
+}
+
+/* ---- Barre d'outils ---------------------------------------------------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+
+  .select {
+    width: auto;
+    min-height: 38px;
+    height: 38px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 13px;
+    max-width: 200px;
+  }
+}
+
+.search {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 320px;
+
+  i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--faint);
+    font-size: 13px;
+  }
+
+  .input {
+    min-height: 38px;
+    height: 38px;
+    padding-left: 36px;
+    font-size: 13px;
+  }
+}
+
+.toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ---- Kanban ------------------------------------------------------------ */
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x proximity;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  scroll-snap-align: start;
+}
+
+.column-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 12px;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+}
+
+/* Pastille de statut seule (sans texte) */
+.dot-only {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  background: var(--dot);
+}
+
+.count {
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+}
+
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 120px;
+  border-radius: var(--radius);
+  transition: background-color var(--base) var(--ease);
+
+  &.cdk-drop-list-receiving,
+  &.cdk-drop-list-dragging {
+    background: rgba(151, 71, 255, 0.07);
+  }
+}
+
+.column-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 120px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.card-skeleton {
+  height: 112px;
+  margin-bottom: 10px;
+  border-radius: var(--radius);
+}
+
+.placeholder {
+  min-height: 96px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius);
+  background: rgba(151, 71, 255, 0.07);
+}
+
+/* Animation fluide du glisser-déposer (classes CDK) */
+.cdk-drag-animating {
+  transition: transform 240ms var(--ease);
+}
+
+.drop-zone.cdk-drop-list-dragging app-task-card:not(.cdk-drag-placeholder) {
+  transition: transform 240ms var(--ease);
+}
+
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+
+  kbd {
+    padding: 0 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+}
+
+/* ---- Liste ------------------------------------------------------------- */
+
+.list {
+  overflow: hidden;
+}
+
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .select-sm {
+    min-height: 34px;
+    height: 34px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 13px;
+  }
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    transition: background-color var(--fast) var(--ease);
+
+    &:hover {
+      background: var(--paper);
+    }
+
+    &:last-child td {
+      border-bottom: 0;
+    }
+  }
+}
+
+.row-link {
+  max-width: 360px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 500;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--accent-deep);
+  }
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.due {
+  color: var(--muted);
+
+  &.overdue {
+    color: var(--danger);
+    font-weight: 500;
+  }
+
+  &.today,
+  &.soon {
+    color: var(--accent-deep);
+  }
+}
+
+@media (max-width: 900px) {
+  .toolbar-end {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+
+  .search {
+    max-width: none;
+  }
+
+  .board {
+    grid-template-columns: repeat(4, minmax(78vw, 1fr));
+  }
+}

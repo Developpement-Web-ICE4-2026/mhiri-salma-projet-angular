@@ -1,33 +1,54 @@
-<aside class="sidebar">
-
-  <p class="menu-title">MENU PRINCIPAL</p>
-
-  <a routerLink="/dashboard"
-     routerLinkActive="active"
-     class="menu-item">
-    <i class="bi bi-grid"></i>
-    Dashboard
+<nav class="sidebar" aria-label="Navigation principale">
+  <a routerLink="/" class="brand" aria-label="Accueil TaskFlow">
+    <ui-logo [size]="34" />
   </a>
 
-  <a routerLink="/projects"
-     routerLinkActive="active"
-     class="menu-item">
-    <i class="bi bi-folder"></i>
-    Projects
-  </a>
+  <ul class="nav">
+    @for (link of links; track link.label) {
+      <li>
+        <a [routerLink]="link.path" [queryParams]="link.query"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }"
+           (click)="navigate.emit()">
+          <i class="bi" [class]="link.icon" aria-hidden="true"></i>
+          {{ link.label }}
+        </a>
+      </li>
+    }
+  </ul>
 
-  <a routerLink="/tasks"
-     routerLinkActive="active"
-     class="menu-item">
-    <i class="bi bi-list-check"></i>
-    Tasks
-  </a>
+  <p class="group-label">Projets</p>
+  <ul class="nav projects">
+    @for (project of projectService.projects().slice(0, 6); track project.id) {
+      <li>
+        <a [routerLink]="['/projects', project.id]" routerLinkActive="active" (click)="navigate.emit()"
+           [style.--project]="'var(--project-' + project.color + ')'">
+          <span class="project-dot" aria-hidden="true"></span>
+          <span class="truncate">{{ project.name }}</span>
+        </a>
+      </li>
+    } @empty {
+      @if (projectService.loaded()) {
+        <li class="hint">Aucun projet pour l’instant</li>
+      } @else {
+        @for (i of [1, 2, 3]; track i) { <li class="placeholder"></li> }
+      }
+    }
+  </ul>
 
-  <div class="sidebar-bottom">
-    <a routerLink="/login" class="menu-item">
-      <i class="bi bi-box-arrow-right"></i>
-      Logout
-    </a>
-  </div>
-
-</aside>
+  @if (auth.currentUser(); as user) {
+    <div class="account">
+      <a class="me" routerLink="/profile" routerLinkActive="active" (click)="navigate.emit()"
+         aria-label="Votre profil">
+        <ui-avatar [name]="user.name" [src]="user.avatar_url" [size]="36" [decorative]="true" />
+        <span class="who">
+          <strong class="truncate">{{ user.name }}</strong>
+          <span class="truncate">{{ user.job_title || user.email }}</span>
+        </span>
+      </a>
+      <button type="button" class="logout" (click)="auth.logout()" aria-label="Se déconnecter" title="Se déconnecter">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  }
+</nav>

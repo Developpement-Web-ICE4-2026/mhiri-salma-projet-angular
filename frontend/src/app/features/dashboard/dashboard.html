@@ -1,121 +1,208 @@
-<div class="page-container">
-
-  <div class="welcome-section">
+<div class="page">
+  <header class="page-header">
     <div>
-      <h1 class="page-title">Good day! <span>✨</span></h1>
+      <h1 class="page-title">{{ greeting() }}</h1>
       <p class="page-subtitle">
-        Here's what's happening with your projects today.
+        @if (stats(); as s) {
+          Vous avez {{ s.totals.assigned_to_me }} {{ s.totals.assigned_to_me === 1 ? 'tâche ouverte' : 'tâches ouvertes' }}
+          @if (s.totals.overdue) { et {{ s.totals.overdue }} en retard sur vos projets. } @else { et aucun retard. }
+        } @else {
+          Voici où en sont vos projets.
+        }
       </p>
     </div>
+    <a routerLink="/tasks" class="btn btn-primary">Ouvrir le tableau</a>
+  </header>
 
-    <a routerLink="/projects" class="btn-primary-custom">
-      <i class="bi bi-plus-lg"></i> View projects
-    </a>
-  </div>
-
-  <!-- Statistics -->
-
-  <div class="stats-grid">
-
-    @for (stat of stats; track stat.title) {
-      <div class="stat-card">
-
-        <div class="stat-icon" [class]="stat.color">
-          <i class="bi" [class]="stat.icon"></i>
-        </div>
-
-        <div>
-          <p>{{ stat.title }}</p>
-          <h2>{{ stat.value }}</h2>
-        </div>
-
+  @if (error()) {
+    <div class="card">
+      <ui-empty-state heading="Vue d’ensemble indisponible" [text]="error()">
+        <button type="button" class="btn btn-secondary" (click)="load()">Réessayer</button>
+      </ui-empty-state>
+    </div>
+  } @else if (loading()) {
+    <div class="kpis" aria-busy="true">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="skeleton kpi-skeleton"></div> }
+    </div>
+    <div class="grid">
+      <div class="skeleton block-skeleton wide"></div>
+      <div class="skeleton block-skeleton"></div>
+    </div>
+  } @else if (stats(); as s) {
+    <!-- Indicateurs clés -->
+    <section class="kpis" aria-label="Chiffres clés">
+      <a class="kpi card" routerLink="/tasks">
+        <span class="kpi-label">Tâches ouvertes</span>
+        <strong class="kpi-value">{{ openTasks() }}</strong>
+        <span class="kpi-note">{{ s.totals.in_progress }} en cours</span>
+      </a>
+      <div class="kpi card">
+        <span class="kpi-label">Avancement</span>
+        <strong class="kpi-value">{{ s.totals.completion_rate }}<small>%</small></strong>
+        <span class="kpi-note">{{ s.totals.completed }} sur {{ s.totals.total }} tâches terminées</span>
       </div>
-    }
+      <a class="kpi card" routerLink="/tasks" [queryParams]="{ due: 'overdue' }" [class.alert-kpi]="s.totals.overdue > 0">
+        <span class="kpi-label">En retard</span>
+        <strong class="kpi-value">{{ s.totals.overdue }}</strong>
+      </a>
+      <a class="kpi card" routerLink="/tasks" [queryParams]="{ due: 'week' }">
+        <span class="kpi-label">Cette semaine</span>
+        <strong class="kpi-value">{{ s.totals.due_this_week }}</strong>
+        <span class="kpi-note">Sur {{ s.totals.projects }} projets</span>
+      </a>
+    </section>
 
-  </div>
-
-  <!-- Projects -->
-
-  <section class="dashboard-section">
-
-    <div class="section-heading">
-      <div>
-        <h2>Recent projects</h2>
-        <p>Your latest workspaces</p>
-      </div>
-
-      <a routerLink="/projects">View all projects <i class="bi bi-arrow-right"></i></a>
-    </div>
-
-    <div class="projects-grid">
-
-      @for (project of recentProjects; track project.id) {
-        <div class="project-card">
-
-          <div class="project-top">
-            <div class="project-icon" [class]="project.color">
-              <i class="bi bi-folder"></i>
-            </div>
-
-            <span class="project-percentage">{{ project.progress }}%</span>
+    <div class="grid">
+      <!-- Tâches terminées, 14 jours -->
+      <section class="card card-pad wide" aria-labelledby="trend-title">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="trend-title">Tâches terminées</h2>
+            <p class="caption">14 derniers jours</p>
           </div>
-
-          <h3>{{ project.name }}</h3>
-          <p>{{ project.description }}</p>
-
-          <div class="progress">
-            <div
-              class="progress-bar"
-              [style.width.%]="project.progress">
-            </div>
-          </div>
-
-          <a [routerLink]="['/projects', project.id]" class="project-link">
-            Open project <i class="bi bi-arrow-up-right"></i>
-          </a>
-
         </div>
-      }
 
-    </div>
-  </section>
-
-  <!-- Tasks -->
-
-  <section class="dashboard-section">
-
-    <div class="section-heading">
-      <div>
-        <h2>Recent tasks</h2>
-        <p>Keep track of your latest activities</p>
-      </div>
-
-      <a routerLink="/tasks">View all tasks <i class="bi bi-arrow-right"></i></a>
-    </div>
-
-    <div class="custom-card">
-
-      @for (task of recentTasks; track task.title) {
-        <div class="task-row">
-
-          <div class="task-check">
-            <i class="bi bi-check2-circle"></i>
+        <div class="chart" role="img" [attr.aria-label]="'Histogramme des tâches terminées par jour sur 14 jours, ' + trend().total + ' au total.'">
+          <div class="gridline" style="bottom: 100%"><span>{{ trend().max }}</span></div>
+          <div class="gridline" style="bottom: 50%"></div>
+          <div class="bars">
+            @for (bar of trend().bars; track bar.day; let i = $index) {
+              <div class="bar-slot" (mouseenter)="hoveredDay.set(i)" (mouseleave)="hoveredDay.set(null)">
+                <div class="bar" [class.empty]="!bar.value" [style.height.%]="bar.value ? bar.height : 0"
+                     [style.animation-delay.ms]="i * 30"></div>
+                @if (hoveredDay() === i) {
+                  <div class="tooltip" role="presentation">
+                    <strong>{{ bar.value }}</strong> terminée(s)<br /><span>{{ bar.long }}</span>
+                  </div>
+                }
+                <span class="tick" [class.show]="i % 2 === 1 || i === trend().bars.length - 1">{{ bar.short }}</span>
+              </div>
+            }
           </div>
-
-          <div class="task-info">
-            <h4>{{ task.title }}</h4>
-            <p>{{ task.project }}</p>
-          </div>
-
-          <span class="status-badge" [class]="task.color">
-            {{ task.status }}
-          </span>
-
         </div>
-      }
 
+        <table class="sr-only">
+          <caption>Tâches terminées par jour</caption>
+          <tr><th scope="col">Jour</th><th scope="col">Terminées</th></tr>
+          @for (bar of trend().bars; track bar.day) { <tr><td>{{ bar.long }}</td><td>{{ bar.value }}</td></tr> }
+        </table>
+      </section>
+
+      <!-- Répartition par statut -->
+      <section class="card card-pad" aria-labelledby="workflow-title">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="workflow-title">Flux de travail</h2>
+            <p class="caption">Les {{ s.totals.total }} tâches par statut</p>
+          </div>
+        </div>
+
+        <div class="stack" aria-hidden="true">
+          @for (row of workflow(); track row.status) {
+            @if (row.value) { <span [style.flex-grow]="row.value" [style.background]="row.color" [title]="row.name + ' : ' + row.value"></span> }
+          }
+        </div>
+
+        <ul class="legend">
+          @for (row of workflow(); track row.status) {
+            <li>
+              <span class="swatch" [style.background]="row.color" aria-hidden="true"></span>
+              <span class="legend-label">{{ row.name }}</span>
+              <span class="legend-value">{{ row.value }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <!-- Progression des projets -->
+      <section class="card card-pad wide" aria-labelledby="projects-title">
+        <div class="section-header">
+          <h2 class="section-title" id="projects-title">Projets</h2>
+          <a routerLink="/projects" class="link-quiet">Tous les projets</a>
+        </div>
+
+        <ul class="project-rows">
+          @for (project of projects(); track project.id) {
+            <li>
+              <a [routerLink]="['/projects', project.id]" [style.--project]="'var(--project-' + project.color + ')'">
+                <span class="project-dot" aria-hidden="true"></span>
+                <span class="project-name">{{ project.name }}</span>
+                <span class="progress" aria-hidden="true"><span [style.width.%]="project.progress"></span></span>
+                <span class="project-pct">{{ project.progress }}%</span>
+              </a>
+            </li>
+          } @empty {
+            <li><ui-empty-state heading="Aucun projet" text="Créez un projet pour commencer à organiser vos tâches." /></li>
+          }
+        </ul>
+      </section>
+
+      <!-- Mes priorités -->
+      <section class="card card-pad" aria-labelledby="focus-title">
+        <div class="section-header">
+          <h2 class="section-title" id="focus-title">Vos priorités</h2>
+          <a routerLink="/tasks" [queryParams]="{ assignee: 'me' }" class="link-quiet">Mes tâches</a>
+        </div>
+
+        <ul class="focus">
+          @for (task of focus(); track task.id) {
+            <li>
+              <span class="badge dot-only" [class]="'priority-' + slug(task.priority)" [attr.aria-label]="'Priorité ' + (task.priority | label)"></span>
+              <div class="focus-text">
+                <strong>{{ task.title }}</strong>
+                <span>{{ task.project_name || 'Personnelle' }}</span>
+              </div>
+              <span class="due" [class]="dueState(task.due_date)">{{ task.due_date | dueLabel }}</span>
+            </li>
+          } @empty {
+            <li class="calm">Aucune tâche ne vous est assignée.</li>
+          }
+        </ul>
+      </section>
+
+      <!-- Charge de l'équipe -->
+      <section class="card card-pad wide" aria-labelledby="team-title">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="team-title">Charge de l’équipe</h2>
+            <p class="caption">Tâches ouvertes par personne, sur les projets partagés</p>
+          </div>
+        </div>
+
+        <ul class="workload">
+          @for (person of s.workload; track person.id) {
+            <li>
+              <ui-avatar [name]="person.name" [src]="person.avatar_url" [size]="32" [decorative]="true" />
+              <span class="person">{{ person.name }}</span>
+              <span class="meter" aria-hidden="true"><span [style.width.%]="(person.open_tasks / maxWorkload()) * 100"></span></span>
+              <span class="person-value">{{ person.open_tasks }} ouvertes</span>
+            </li>
+          } @empty {
+            <li class="calm">Aucune tâche assignée pour l’instant.</li>
+          }
+        </ul>
+      </section>
+
+      <!-- Activité récente -->
+      <section class="card card-pad" aria-labelledby="activity-title">
+        <div class="section-header">
+          <h2 class="section-title" id="activity-title">Activité récente</h2>
+        </div>
+
+        <ol class="timeline">
+          @for (item of activity(); track item.id) {
+            <li>
+              <ui-avatar [name]="item.user_name" [src]="item.user_avatar" [size]="28" [decorative]="true" />
+              <div>
+                <p><strong>{{ item.user_name }}</strong> {{ item.message }}</p>
+                <span>{{ item.created_at | timeAgo }}</span>
+              </div>
+            </li>
+          } @empty {
+            <li class="calm">Aucune activité pour l’instant.</li>
+          }
+        </ol>
+      </section>
     </div>
-
-  </section>
-
+  }
 </div>

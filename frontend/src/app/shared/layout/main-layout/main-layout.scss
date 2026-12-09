@@ -1,15 +1,49 @@
-.app-container {
-  min-height: 100vh;
-  background: #f5f6fa;
+.shell {
+  min-height: 100dvh;
 }
 
-.main-content {
-  display: flex;
-  min-height: calc(100vh - 65px);
+.side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 100;
+  width: var(--sidebar-width);
 }
 
-.page-content {
-  flex: 1;
-  padding: 30px;
+.content {
   min-width: 0;
+  margin-left: var(--sidebar-width);
+}
+
+main {
+  outline: none;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(32, 29, 71, 0.4);
+  animation: fade 200ms var(--ease);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .side {
+    transform: translateX(-100%);
+    transition: transform 280ms var(--ease);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .menu-open .side {
+    transform: none;
+  }
+
+  .content {
+    margin-left: 0;
+  }
 }

@@ -28,3 +28,5 @@ coverage/
 
 # partie docker
 *.pid
+# partie uploads (photos de profil envoyées)
+backend/uploads/

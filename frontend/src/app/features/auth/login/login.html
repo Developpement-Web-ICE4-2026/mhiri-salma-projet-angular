@@ -1,60 +1,50 @@
-<div class="auth-page">
-
-  <div class="auth-decoration decoration-one"></div>
-  <div class="auth-decoration decoration-two"></div>
-
-  <div class="auth-card">
-
-    <div class="brand">
-      <div class="brand-icon">
-        <i class="bi bi-check2-circle"></i>
+<app-auth-shell heading="Bon retour">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error()) {
+      <div class="alert alert-error" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ error() }}</span>
       </div>
-      <h2>TaskFlow</h2>
+    }
+
+    <div class="field">
+      <label class="label" for="email">Adresse e-mail</label>
+      <input id="email" type="email" class="input" formControlName="email" autocomplete="email"
+             placeholder="vous@entreprise.com" [class.is-invalid]="invalid('email')"
+             [attr.aria-invalid]="invalid('email')" aria-describedby="email-error" />
+      @if (invalid('email')) {
+        <span class="field-error" id="email-error">Veuillez saisir une adresse e-mail valide.</span>
+      }
     </div>
 
-    <div class="auth-heading">
-      <h1>Welcome back!</h1>
-      <p>Let's make today productive together.</p>
+    <div class="field">
+      <label class="label" for="password">Mot de passe</label>
+      <div class="password">
+        <input id="password" class="input" formControlName="password" autocomplete="current-password"
+               [type]="showPassword() ? 'text' : 'password'"
+               [class.is-invalid]="invalid('password')" [attr.aria-invalid]="invalid('password')"
+               aria-describedby="password-error" />
+        <button type="button" class="icon-btn" (click)="showPassword.set(!showPassword())"
+                [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+          <i class="bi" [class]="showPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
+        </button>
+      </div>
+      @if (invalid('password')) {
+        <span class="field-error" id="password-error">Veuillez saisir votre mot de passe.</span>
+      }
     </div>
 
-    <form (ngSubmit)="login()">
+    <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="loading()">
+      @if (loading()) { <span class="spinner" aria-hidden="true"></span> Connexion… }
+      @else { Se connecter }
+    </button>
 
-      <div class="mb-3">
-        <label for="email">Email address</label>
-        <input
-          id="email"
-          type="email"
-          class="form-control"
-          placeholder="you@example.com"
-          name="email"
-          [(ngModel)]="email"
-          required
-        >
-      </div>
+    <div class="divider"><span>ou</span></div>
 
-      <div class="mb-3">
-        <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          class="form-control"
-          placeholder="Enter your password"
-          name="password"
-          [(ngModel)]="password"
-          required
-        >
-      </div>
+    <button type="button" class="btn btn-secondary btn-lg btn-block" (click)="useDemo()" [disabled]="loading()">
+      Découvrir avec le compte démo
+    </button>
+  </form>
 
-      <button type="submit" class="btn-primary-custom w-100">
-        Sign in <i class="bi bi-arrow-right"></i>
-      </button>
-
-    </form>
-
-    <p class="auth-footer">
-      Don't have an account?
-      <a routerLink="/register">Create an account</a>
-    </p>
-
-  </div>
-</div>
+  <p class="switch">Nouveau sur TaskFlow ? <a routerLink="/register">Créer un compte</a></p>
+</app-auth-shell>

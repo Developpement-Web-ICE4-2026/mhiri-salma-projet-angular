@@ -1,21 +1,64 @@
-<nav class="navbar">
+<header class="topbar">
+  <button type="button" class="icon-btn menu" (click)="menu.emit()" aria-label="Ouvrir la navigation">
+    <i class="bi bi-list"></i>
+  </button>
 
-  <a routerLink="/dashboard" class="brand">
-    <i class="bi bi-check2-circle"></i>
-    TaskFlow
-  </a>
+  <form class="search" role="search" (ngSubmit)="submitSearch()">
+    <label for="global-search" class="sr-only">Rechercher une tâche</label>
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input id="global-search" type="search" name="search" placeholder="Rechercher une tâche"
+           autocomplete="off" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    <kbd aria-hidden="true">/</kbd>
+  </form>
 
-  <div class="navbar-right">
+  <div class="actions">
+    <ui-theme-toggle />
+    <div class="notifications">
+      <button type="button" class="icon-btn bell" (click)="togglePanel()"
+              [attr.aria-expanded]="panelOpen()" aria-haspopup="true"
+              [attr.aria-label]="'Notifications, ' + workspace.unreadCount() + ' non lues'">
+        <i class="bi bi-bell"></i>
+        @if (workspace.unreadCount() > 0) {
+          <span class="count" aria-hidden="true">{{ workspace.unreadCount() > 9 ? '9+' : workspace.unreadCount() }}</span>
+        }
+      </button>
 
-    <span class="welcome">
-      Welcome back!
-    </span>
+      @if (panelOpen()) {
+        <section class="panel" aria-label="Notifications">
+          <header>
+            <h2>Notifications</h2>
+            @if (workspace.unreadCount() > 0) {
+              <button type="button" class="link" (click)="markAll()">Tout marquer comme lu</button>
+            }
+          </header>
 
-    <div class="user-profile">
-      <i class="bi bi-person-circle"></i>
-      <span>Admin</span>
+          <ul>
+            @for (item of workspace.notifications(); track item.id) {
+              <li>
+                <button type="button" [class.unread]="!item.is_read" (click)="openNotification(item)">
+                  <ui-avatar [name]="item.user_name" [src]="item.user_avatar" [size]="32" [decorative]="true" />
+                  <span class="text">
+                    <span><strong>{{ item.user_name }}</strong> {{ item.message }}</span>
+                    <small>{{ item.project_name }} · {{ item.created_at | timeAgo }}</small>
+                  </span>
+                  @if (!item.is_read) { <span class="dot" aria-label="Non lue"></span> }
+                </button>
+              </li>
+            } @empty {
+              <li class="empty">
+                <i class="bi bi-bell-slash" aria-hidden="true"></i>
+                Vous êtes à jour.
+              </li>
+            }
+          </ul>
+        </section>
+      }
     </div>
 
+    @if (auth.currentUser(); as user) {
+      <a class="me" routerLink="/profile" aria-label="Votre profil" title="Votre profil">
+        <ui-avatar [name]="user.name" [src]="user.avatar_url" [size]="34" [decorative]="true" />
+      </a>
+    }
   </div>
-
-</nav>
+</header>

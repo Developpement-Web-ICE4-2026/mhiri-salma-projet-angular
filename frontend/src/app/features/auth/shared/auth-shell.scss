@@ -1,0 +1,340 @@
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+/* ---- Vitrine (gauche) -------------------------------------------------- */
+
+.showcase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  margin: 12px 0 12px 12px;
+  padding: 44px 56px 36px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #15123a;
+  color: #fff;
+  isolation: isolate;
+}
+
+/* Aurore animée : trois halos qui dérivent lentement */
+.aurora {
+  position: absolute;
+  inset: -20%;
+  z-index: -2;
+  background:
+    radial-gradient(38% 42% at 78% 18%, rgba(200, 107, 255, 0.75), transparent 70%),
+    radial-gradient(42% 46% at 18% 88%, rgba(109, 111, 255, 0.8), transparent 70%),
+    radial-gradient(30% 34% at 55% 55%, rgba(151, 71, 255, 0.45), transparent 70%);
+  filter: blur(24px);
+  animation: aurora 18s ease-in-out infinite alternate;
+}
+
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(-4%, 3%, 0) rotate(8deg); }
+}
+
+/* Grain très léger pour éviter l'aspect « dégradé numérique » */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.18;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.brand {
+  display: inline-flex;
+  align-self: flex-start;
+}
+
+.pitch {
+  max-width: 30rem;
+
+  h2 {
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(32px, 3.2vw, 46px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+
+    span {
+      background: linear-gradient(90deg, #c9b8ff, #f0c4ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  p {
+    margin-top: 16px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+}
+
+/* Cartes en verre dépoli, légèrement décalées en profondeur */
+.stack {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+}
+
+.glass {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  box-shadow: 0 30px 60px -30px rgba(5, 3, 30, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px) saturate(140%);
+  font-size: 13px;
+
+  strong {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .small {
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 12.5px;
+  }
+
+  img {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}
+
+.card-progress {
+  top: 0;
+  left: 0;
+  width: min(340px, 78%);
+  animation: float 9s ease-in-out infinite;
+
+  .row:first-child {
+    justify-content: flex-start;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
+  }
+
+  .meter {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #8f91ff, #d9a3ff);
+    }
+  }
+}
+
+.card-task {
+  top: 118px;
+  right: 0;
+  width: min(300px, 70%);
+  animation: float 10s ease-in-out -3s infinite;
+
+  .row:first-child {
+    justify-content: flex-start;
+  }
+
+  .pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 166, 77, 0.22);
+    color: #ffd2a3;
+    font-size: 11.5px;
+    font-weight: 600;
+
+    &.ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+}
+
+.card-team {
+  bottom: 0;
+  left: 8%;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  animation: float 11s ease-in-out -6s infinite;
+
+  span {
+    color: rgba(255, 255, 255, 0.85);
+  }
+}
+
+.faces {
+  display: flex;
+
+  img {
+    margin-left: -8px;
+    border: 2px solid #2a2363;
+
+    &:first-child {
+      margin-left: 0;
+    }
+  }
+}
+
+@keyframes float {
+  50% { transform: translateY(-10px); }
+}
+
+.foot {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12.5px;
+}
+
+/* ---- Formulaire (droite) ----------------------------------------------- */
+
+.form-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 56px;
+  overflow: hidden;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(45% 40% at 85% 10%, rgba(237, 196, 255, 0.85), transparent 70%),
+    radial-gradient(40% 40% at 10% 95%, rgba(109, 111, 255, 0.14), transparent 70%);
+  pointer-events: none;
+}
+
+.top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mobile-brand {
+  display: none;
+  margin-right: auto;
+}
+
+.back {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-glass);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+  }
+}
+
+.form-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+  padding: 44px 40px 36px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface-glass);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 40px 80px -40px rgba(76, 40, 160, 0.35), 0 2px 6px rgba(32, 29, 71, 0.04);
+  backdrop-filter: blur(12px);
+  animation: page-in 520ms var(--ease) both;
+
+  h1 {
+    margin-bottom: 28px;
+    font-family: var(--font-display);
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .sub {
+    margin: -16px 0 28px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* Champs : fond blanc, y compris quand Chrome les pré-remplit */
+  ::ng-deep .input {
+    height: 48px;
+    border-radius: 12px;
+    background: var(--surface);
+
+    &:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 40px var(--surface) inset;
+      -webkit-text-fill-color: var(--text);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora,
+  .glass {
+    animation: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .showcase {
+    display: none;
+  }
+
+  .mobile-brand {
+    display: inline-flex;
+  }
+
+  .form-side {
+    padding: 20px;
+  }
+
+  .form-card {
+    padding: 32px 22px 28px;
+  }
+}
