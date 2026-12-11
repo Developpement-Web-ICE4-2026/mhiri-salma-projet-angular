@@ -11,15 +11,17 @@ export class ProjectService {
   private readonly api = `${inject(API_URL)}/projects`;
 
   /** Cache partagé (barre latérale, filtres, formulaires). */
-  readonly projects = signal<Project[]>([]);
-  readonly loaded = signal(false);
+  private readonly _projects = signal<Project[]>([]);
+  private readonly _loaded = signal(false);
+  readonly projects = this._projects.asReadonly();
+  readonly loaded = this._loaded.asReadonly();
 
   getProjects(): Observable<Project[]> {
     return this.http.get<ApiResponse<Project[]>>(this.api).pipe(
       map(res => res.data),
       tap(projects => {
-        this.projects.set(projects);
-        this.loaded.set(true);
+        this._projects.set(projects);
+        this._loaded.set(true);
       })
     );
   }

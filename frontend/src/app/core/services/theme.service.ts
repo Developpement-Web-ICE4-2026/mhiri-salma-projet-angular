@@ -17,11 +17,12 @@ export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  readonly theme = signal<Theme>(this.initialTheme());
+  private readonly _theme = signal<Theme>(this.initialTheme());
+  readonly theme = this._theme.asReadonly();
 
   constructor() {
     effect(() => {
-      const theme = this.theme();
+      const theme = this._theme();
       const root = this.document.documentElement;
       root.setAttribute('data-theme', theme);
       this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
@@ -32,7 +33,7 @@ export class ThemeService {
   }
 
   toggle(): void {
-    this.theme.update(theme => (theme === 'dark' ? 'light' : 'dark'));
+    this._theme.update(theme => (theme === 'dark' ? 'light' : 'dark'));
   }
 
   private initialTheme(): Theme {

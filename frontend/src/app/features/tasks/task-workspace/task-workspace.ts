@@ -83,7 +83,7 @@ export class TaskWorkspace {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly tasks = signal<Task[]>([]);
-  protected readonly columns = signal<Columns>(this.group([]));
+  protected readonly columns = computed<Columns>(() => this.group(this.tasks()));
   protected readonly draft = signal<TaskDraft | null>(null);
   protected readonly announcement = signal('');
 
@@ -166,7 +166,7 @@ export class TaskWorkspace {
       )
       .subscribe(tasks => {
         this.loading.set(false);
-        if (tasks) this.setTasks(tasks);
+        if (tasks) this.tasks.set(tasks);
       });
 
     // Filtres -> URL (partageable, survit au rafraîchissement), temporisé
@@ -213,8 +213,8 @@ export class TaskWorkspace {
       return;
     }
 
-    const snapshot = this.columns();
-    const next = this.cloneColumns(snapshot);
+    const snapshotTasks = this.tasks();
+    const next = this.cloneColumns(this.columns());
 
     if (source === target) {
       moveItemInArray(next[target], event.previousIndex, event.currentIndex);
@@ -222,7 +222,7 @@ export class TaskWorkspace {
       transferArrayItem(next[source], next[target], event.previousIndex, event.currentIndex);
     }
 
-    this.persistMove(event.item.data, target, next, snapshot);
+    this.persistMove(event.item.data, target, next, snapshotTasks);
   }
 
   /** Alternative clavier au glisser-déposer (Alt + flèches). */
@@ -231,19 +231,19 @@ export class TaskWorkspace {
     const target = TASK_STATUSES[index];
     if (!target) return;
 
-    const snapshot = this.columns();
-    const next = this.cloneColumns(snapshot);
+    const snapshotTasks = this.tasks();
+    const next = this.cloneColumns(this.columns());
     next[task.status] = next[task.status].filter(item => item.id !== task.id);
     next[target] = [...next[target], task];
 
-    this.persistMove(task, target, next, snapshot);
+    this.persistMove(task, target, next, snapshotTasks);
   }
 
   /** Mise à jour optimiste puis persistance ; restauration en cas d'échec. */
-  private persistMove(task: Task, target: TaskStatus, next: Columns, snapshot: Columns): void {
+  private persistMove(task: Task, target: TaskStatus, next: Columns, snapshotTasks: Task[]): void {
     const moved = { ...task, status: target };
     next[target] = next[target].map(item => (item.id === task.id ? moved : item));
-    this.applyColumns(next);
+    this.tasks.set(this.flattenWithPositions(next));
 
     const orderedIds = next[target].map(item => item.id);
     if (task.status !== target) {
@@ -256,7 +256,7 @@ export class TaskWorkspace {
         this.changed.emit();
       },
       error: error => {
-        this.applyColumns(snapshot);
+        this.tasks.set(snapshotTasks);
         this.toast.error(errorMessage(error, 'La tâche n’a pas pu être déplacée.'));
       }
     });
@@ -279,7 +279,7 @@ export class TaskWorkspace {
     if (exists) {
       this.patchTask(task);
     } else {
-      this.setTasks([...this.tasks(), task]);
+      this.tasks.update(list => [...list, task]);
     }
 
     // Les filtres actifs peuvent exclure la tâche : rechargement silencieux
@@ -290,7 +290,7 @@ export class TaskWorkspace {
 
   protected onDeleted(id: number): void {
     this.draft.set(null);
-    this.setTasks(this.tasks().filter(task => task.id !== id));
+    this.tasks.update(list => list.filter(task => task.id !== id));
     this.changed.emit();
     this.projects.refresh();
   }
@@ -301,25 +301,14 @@ export class TaskWorkspace {
 
   // ---- État interne -------------------------------------------------------
 
-  private setTasks(tasks: Task[]): void {
-    this.tasks.set(tasks);
-    this.columns.set(this.group(tasks));
-  }
-
   private patchTask(task: Task): void {
     this.tasks.update(list => list.map(item => (item.id === task.id ? task : item)));
-    this.columns.update(columns => {
-      const next = this.cloneColumns(columns);
-      for (const status of TASK_STATUSES) {
-        next[status] = next[status].map(item => (item.id === task.id ? task : item));
-      }
-      return next;
-    });
   }
 
-  private applyColumns(columns: Columns): void {
-    this.columns.set(columns);
-    this.tasks.set(TASK_STATUSES.flatMap(status => columns[status]));
+  private flattenWithPositions(columns: Columns): Task[] {
+    return TASK_STATUSES.flatMap(status =>
+      columns[status].map((task, position) => ({ ...task, status, position }))
+    );
   }
 
   private group(tasks: Task[]): Columns {

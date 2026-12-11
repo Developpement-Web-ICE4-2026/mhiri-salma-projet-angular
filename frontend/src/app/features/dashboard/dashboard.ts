@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
@@ -8,7 +11,6 @@ import { TaskService } from '../../core/services/task.service';
 import { WorkspaceService } from '../../core/services/workspace.service';
 import { errorMessage } from '../../core/services/toast.service';
 import { Activity, DashboardStats } from '../../models/activity.model';
-import { Project } from '../../models/project.model';
 import { TASK_STATUSES, Task, slug } from '../../models/task.model';
 import { DueLabelPipe, TimeAgoPipe, dueState } from '../../shared/pipes/dates';
 import { LabelPipe, label } from '../../shared/pipes/labels';
@@ -29,6 +31,7 @@ export class Dashboard implements OnInit {
   private readonly workspace = inject(WorkspaceService);
   private readonly taskService = inject(TaskService);
   private readonly projectService = inject(ProjectService);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly auth = inject(AuthService);
 
   protected readonly loading = signal(true);
@@ -36,7 +39,9 @@ export class Dashboard implements OnInit {
   protected readonly stats = signal<DashboardStats | null>(null);
   protected readonly focus = signal<Task[]>([]);
   protected readonly activity = signal<Activity[]>([]);
-  protected readonly projects = signal<Project[]>([]);
+  protected readonly projects = computed(() =>
+    [...this.projectService.projects()].sort((a, b) => b.task_count - a.task_count).slice(0, 5)
+  );
   protected readonly hoveredDay = signal<number | null>(null);
 
   protected readonly slug = slug;
@@ -102,14 +107,15 @@ export class Dashboard implements OnInit {
       focus: this.taskService.getTasks({ assignee: 'me', sort: 'due' }),
       activity: this.workspace.getActivities(undefined, 8),
       projects: this.projectService.getProjects()
-    }).subscribe({
-      next: ({ stats, focus, activity, projects }) => {
-        this.stats.set(stats);
-        this.focus.set(focus.filter(task => task.status !== 'Completed').slice(0, 5));
-        this.activity.set(activity);
-        this.projects.set([...projects].sort((a, b) => b.task_count - a.task_count).slice(0, 5));
-        this.loading.set(false);
-      },
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ stats, focus, activity }) => {
+          this.stats.set(stats);
+          this.focus.set(focus.filter(task => task.status !== 'Completed').slice(0, 5));
+          this.activity.set(activity);
+          this.loading.set(false);
+        },
       error: error => {
         this.error.set(errorMessage(error, 'La vue d’ensemble n’a pas pu être chargée.'));
         this.loading.set(false);

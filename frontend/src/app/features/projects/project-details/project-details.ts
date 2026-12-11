@@ -1,10 +1,10 @@
 import {
-  ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked
+  ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, debounceTime, distinctUntilChanged, filter, map, of, switchMap, tap } from 'rxjs';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 
 import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
@@ -38,6 +38,7 @@ export class ProjectDetails {
   private readonly confirm = inject(ConfirmService);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Paramètre de route :id (liaison automatique du routeur). */
   readonly id = input.required<string>();
@@ -52,79 +53,90 @@ export class ProjectDetails {
 
   protected readonly inviteEmail = signal('');
   protected readonly inviting = signal(false);
-  protected readonly suggestions = signal<User[]>([]);
-  private readonly search$ = new Subject<string>();
+  private readonly refreshTick = signal(0);
+
+  private readonly candidateUsers = toSignal(
+    toObservable(computed(() => ({ tab: this.tab(), term: this.inviteEmail().trim() }))).pipe(
+      filter(query => query.tab === 'members'),
+      map(query => query.term),
+      debounceTime(200),
+      distinctUntilChanged(),
+      switchMap(term => this.workspace.searchUsers(term).pipe(catchError(() => of([] as User[]))))
+    ),
+    { initialValue: [] as User[] }
+  );
+
+  protected readonly suggestions = computed(() => {
+    const members = new Set(this.project()?.members.map(member => member.id));
+    return this.candidateUsers().filter(user => !members.has(user.id)).slice(0, 8);
+  });
 
   protected readonly isOwner = computed(() => this.project()?.my_role === 'owner');
   protected readonly myId = computed(() => this.auth.currentUser()?.id);
 
   constructor() {
-    effect(() => {
-      const id = this.projectId();
-      untracked(() => {
-        this.tab.set('board');
-        this.load(id);
-      });
-    });
+    let lastId: number | null = null;
 
-    this.search$
+    toObservable(computed(() => ({ id: this.projectId(), tick: this.refreshTick() })))
       .pipe(
-        debounceTime(200),
-        distinctUntilChanged(),
-        switchMap(term => this.workspace.searchUsers(term)),
-        takeUntilDestroyed()
+        tap(({ id }) => {
+          const idChanged = id !== lastId;
+          lastId = id;
+          if (idChanged) {
+            this.tab.set('board');
+            this.loading.set(true);
+          }
+          this.error.set('');
+        }),
+        switchMap(({ id }) => {
+          if (!Number.isInteger(id) || id <= 0) {
+            this.error.set('Ce projet n’existe pas.');
+            this.loading.set(false);
+            return of(null);
+          }
+
+          return this.service.getProject(id).pipe(
+            catchError(error => {
+              this.error.set(
+                error?.status === 404 ? 'Ce projet n’existe pas ou vous n’en êtes pas membre.' : errorMessage(error)
+              );
+              this.loading.set(false);
+              return of(null);
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe(users => {
-        const members = new Set(this.project()?.members.map(member => member.id));
-        this.suggestions.set(users.filter(user => !members.has(user.id)).slice(0, 8));
+      .subscribe(project => {
+        if (project) {
+          this.project.set(project);
+          this.loading.set(false);
+        }
       });
-  }
-
-  private load(id: number, silent = false): void {
-    if (!Number.isInteger(id) || id <= 0) {
-      this.error.set('Ce projet n’existe pas.');
-      this.loading.set(false);
-      return;
-    }
-
-    if (!silent) this.loading.set(true);
-    this.error.set('');
-
-    this.service.getProject(id).subscribe({
-      next: project => {
-        this.project.set(project);
-        this.loading.set(false);
-      },
-      error: error => {
-        this.error.set(
-          error?.status === 404 ? 'Ce projet n’existe pas ou vous n’en êtes pas membre.' : errorMessage(error)
-        );
-        this.loading.set(false);
-      }
-    });
   }
 
   protected refresh(): void {
-    this.load(this.projectId(), true);
+    this.refreshTick.update(n => n + 1);
     if (this.tab() === 'activity') this.loadActivity();
   }
 
   protected selectTab(tab: Tab): void {
     this.tab.set(tab);
     if (tab === 'activity') this.loadActivity();
-    if (tab === 'members') this.search$.next('');
   }
 
   private loadActivity(): void {
-    this.workspace.getActivities(this.projectId(), 40).subscribe({
-      next: items => this.activity.set(items),
-      error: () => this.activity.set([])
-    });
+    this.workspace
+      .getActivities(this.projectId(), 40)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: items => this.activity.set(items),
+        error: () => this.activity.set([])
+      });
   }
 
   protected onInviteInput(value: string): void {
     this.inviteEmail.set(value);
-    this.search$.next(value.trim());
   }
 
   protected invite(): void {
@@ -139,7 +151,6 @@ export class ProjectDetails {
         this.project.update(project => (project ? { ...project, members, member_count: members.length } : project));
         this.toast.success('Membre ajouté au projet.');
         this.service.refresh();
-        this.search$.next('');
       },
       error: error => {
         this.inviting.set(false);

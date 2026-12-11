@@ -8,7 +8,8 @@ export interface Toast {
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {
-  readonly toasts = signal<Toast[]>([]);
+  private readonly _toasts = signal<Toast[]>([]);
+  readonly toasts = this._toasts.asReadonly();
   private nextId = 1;
 
   success(message: string): void {
@@ -24,12 +25,12 @@ export class ToastService {
   }
 
   dismiss(id: number): void {
-    this.toasts.update(list => list.filter(toast => toast.id !== id));
+    this._toasts.update(list => list.filter(toast => toast.id !== id));
   }
 
   private push(kind: Toast['kind'], message: string): void {
     const id = this.nextId++;
-    this.toasts.update(list => [...list.slice(-2), { id, kind, message }]);
+    this._toasts.update(list => [...list.slice(-2), { id, kind, message }]);
     setTimeout(() => this.dismiss(id), kind === 'error' ? 6000 : 3500);
   }
 }

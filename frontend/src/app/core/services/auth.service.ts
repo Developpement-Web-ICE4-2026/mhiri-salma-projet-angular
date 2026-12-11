@@ -18,7 +18,8 @@ export class AuthService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly token = signal<string | null>(this.read(TOKEN_KEY));
-  readonly currentUser = signal<User | null>(this.readUser());
+  private readonly _currentUser = signal<User | null>(this.readUser());
+  readonly currentUser = this._currentUser.asReadonly();
   readonly isAuthenticated = computed(() => !!this.token() && !this.isExpired(this.token()!));
 
   register(data: RegisterDTO): Observable<AuthResponse> {
@@ -40,7 +41,7 @@ export class AuthService {
     }
 
     this.token.set(null);
-    this.currentUser.set(null);
+    this._currentUser.set(null);
 
     if (redirect) {
       this.router.navigate(['/login']);
@@ -53,7 +54,7 @@ export class AuthService {
       localStorage.setItem(USER_KEY, JSON.stringify(user));
     }
 
-    this.currentUser.set(user);
+    this._currentUser.set(user);
   }
 
   getToken(): string | null {
@@ -67,7 +68,7 @@ export class AuthService {
     }
 
     this.token.set(response.token);
-    this.currentUser.set(response.user);
+    this._currentUser.set(response.user);
   }
 
   /** Un JWT expiré est traité comme une absence de session. */

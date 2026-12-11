@@ -12,8 +12,10 @@ export class WorkspaceService {
   private readonly http = inject(HttpClient);
   private readonly api = inject(API_URL);
 
-  readonly notifications = signal<AppNotification[]>([]);
-  readonly unreadCount = signal(0);
+  private readonly _notifications = signal<AppNotification[]>([]);
+  private readonly _unreadCount = signal(0);
+  readonly notifications = this._notifications.asReadonly();
+  readonly unreadCount = this._unreadCount.asReadonly();
 
   getDashboard(): Observable<DashboardStats> {
     return this.http
@@ -44,8 +46,8 @@ export class WorkspaceService {
       .get<ApiResponse<AppNotification[]> & { unread: number }>(`${this.api}/notifications`)
       .subscribe({
         next: res => {
-          this.notifications.set(res.data);
-          this.unreadCount.set(res.unread);
+          this._notifications.set(res.data);
+          this._unreadCount.set(res.unread);
         },
         error: () => undefined
       });
@@ -56,18 +58,18 @@ export class WorkspaceService {
       return;
     }
 
-    this.notifications.update(list =>
+    this._notifications.update(list =>
       list.map(item => (item.id === notification.id ? { ...item, is_read: true } : item))
     );
-    this.unreadCount.update(count => Math.max(0, count - 1));
+    this._unreadCount.update(count => Math.max(0, count - 1));
     this.http.patch(`${this.api}/notifications/${notification.id}/read`, {}).subscribe();
   }
 
   markAllRead(): Observable<unknown> {
     return this.http.patch(`${this.api}/notifications/read-all`, {}).pipe(
       tap(() => {
-        this.notifications.update(list => list.map(item => ({ ...item, is_read: true })));
-        this.unreadCount.set(0);
+        this._notifications.update(list => list.map(item => ({ ...item, is_read: true })));
+        this._unreadCount.set(0);
       })
     );
   }
