@@ -34,7 +34,7 @@
 │   │   ├── middlewares/    # Authentification JWT
 │   │   ├── models/         # Accès aux données SQL
 │   │   ├── routes/         # Routes REST /api/*
-│   │   └── swagger/        # Spécification OpenAPI 3
+│   │   └── swagger/        
 │   ├── Dockerfile
 │   └── .dockerignore
 ├── frontend/               # Application Angular 22
